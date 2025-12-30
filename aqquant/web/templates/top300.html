@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}市场 Top300{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">🔥 市场 Top300</h1>
+    <p class="text-gray-600 dark:text-gray-400 mt-1">最后更新：{{ timestamp }}</p>
+  </div>
+  <a href="/" class="text-primary hover:underline">← 返回首页</a>
+</div>
+
+<!-- 概览 -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+  <div class="detail-card">
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">样本数量</p>
+    <p class="text-3xl font-bold text-primary">{{ meta.top300_count }}</p>
+  </div>
+  <div class="detail-card">
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">行业覆盖数</p>
+    <p class="text-3xl font-bold text-primary">{{ meta.industry_count }}</p>
+  </div>
+  <div class="detail-card">
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">数据来源</p>
+    <p class="text-lg font-bold text-primary">{{ meta.source|upper }}</p>
+  </div>
+</div>
+
+<!-- 行业分布 -->
+<section class="mb-8">
+  <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">🏷️ 行业分布</h2>
+  {% if industry_summary and industry_summary|length > 0 %}
+  <div class="overflow-x-auto rounded-xl shadow-sm bg-white dark:bg-slate-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+        <tr>
+          <th class="px-6 py-4 font-semibold">行业</th>
+          <th class="px-6 py-4 font-semibold">数量</th>
+          <th class="px-6 py-4 font-semibold">净流入</th>
+          <th class="px-6 py-4 font-semibold">平均涨跌幅</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in industry_summary %}
+        <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+          <td class="px-6 py-4">{{ row['行业'] }}</td>
+          <td class="px-6 py-4">{{ row['数量'] }}</td>
+          <td class="px-6 py-4">{{ row['净流入'] }}</td>
+          <td class="px-6 py-4">{{ row['平均涨跌幅'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">
+    暂无行业分布数据。
+  </div>
+  {% endif %}
+</section>
+
+<!-- Top300 列表 -->
+<section class="mb-8">
+  <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">📈 Top300 列表</h2>
+  {% if top300 and top300|length > 0 %}
+  <div class="overflow-x-auto drag-scroll cursor-grab select-none rounded-xl shadow-sm bg-white dark:bg-slate-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+        <tr>
+          <th class="px-6 py-4 font-semibold">代码</th>
+          <th class="px-6 py-4 font-semibold">名称</th>
+          <th class="px-6 py-4 font-semibold">龙头</th>
+          <th class="px-6 py-4 font-semibold">题材</th>
+          <th class="px-6 py-4 font-semibold">行业</th>
+          <th class="px-6 py-4 font-semibold">最新价</th>
+          <th class="px-6 py-4 font-semibold">涨跌幅</th>
+          <th class="px-6 py-4 font-semibold">换手率</th>
+          <th class="px-6 py-4 font-semibold">成交额</th>
+          <th class="px-6 py-4 font-semibold">主力净流入</th>
+          <th class="px-6 py-4 font-semibold">净流入占比</th>
+          <th class="px-6 py-4 font-semibold">热度评分</th>
+          <th class="px-6 py-4 font-semibold">异动</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in top300 %}
+        <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+          <td class="px-6 py-3 font-mono text-gray-600 dark:text-gray-400">{{ row['代码'] }}</td>
+          <td class="px-6 py-3">{{ row['名称'] }}</td>
+          <td class="px-6 py-3">{{ row['龙头'] }}</td>
+          <td class="px-6 py-3">{{ row['题材'] }}</td>
+          <td class="px-6 py-3">{{ row['行业'] }}</td>
+          <td class="px-6 py-3">{{ row['最新价'] }}</td>
+          <td class="px-6 py-3">{{ row['涨跌幅'] }}</td>
+          <td class="px-6 py-3">{{ row['换手率'] }}</td>
+          <td class="px-6 py-3">{{ row['成交额'] }}</td>
+          <td class="px-6 py-3">{{ row['主力净流入'] }}</td>
+          <td class="px-6 py-3">{{ row['净流入占比'] }}</td>
+          <td class="px-6 py-3 font-bold text-blue-600 dark:text-blue-400">{{ row['热度评分'] }}</td>
+          <td class="px-6 py-3">{{ row['异动'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">
+    暂无 Top300 数据。
+  </div>
+  {% endif %}
+  {% if paging and paging.pages > 1 %}
+  <div class="mt-4 flex items-center justify-between text-sm">
+    <div>共 {{ paging.total }} 条，{{ paging.page }}/{{ paging.pages }} 页，每页 {{ paging.page_size }} 条</div>
+    <div class="space-x-2">
+      {% set prev = paging.page - 1 %}
+      {% set next = paging.page + 1 %}
+      <a href="/top300?page=1&page_size={{ paging.page_size }}" class="px-3 py-1 rounded border hover:bg-gray-50 dark:hover:bg-slate-700">« 首页</a>
+      <a href="/top300?page={{ prev if prev>0 else 1 }}&page_size={{ paging.page_size }}" class="px-3 py-1 rounded border hover:bg-gray-50 dark:hover:bg-slate-700">‹ 上一页</a>
+      <a href="/top300?page={{ next if next<=paging.pages else paging.pages }}&page_size={{ paging.page_size }}" class="px-3 py-1 rounded border hover:bg-gray-50 dark:hover:bg-slate-700">下一页 ›</a>
+      <a href="/top300?page={{ paging.pages }}&page_size={{ paging.page_size }}" class="px-3 py-1 rounded border hover:bg-gray-50 dark:hover:bg-slate-700">末页 »</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}
+

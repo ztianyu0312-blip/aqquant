@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}异常行为预警{% endblock %}
+
+{% block extra_head %}
+<meta http-equiv="refresh" content="120">
+{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">⚠️ 异常行为预警（A模式｜列表视图）</h1>
+    <p class="text-gray-600 dark:text-gray-400 mt-1">
+      硬过滤：价格≥5元 | 非ST | 涨幅-2%~+3% | 振幅≤5% | 排除炸板 | Top 40 | 更新：{{ timestamp }}
+    </p>
+    <p class="text-xs text-red-600 font-semibold mt-1">
+      ⚠️ A模式：宁可早一点、噪音多一点，也要在市场说话之前发现异常。异常≠买点，仅供观察！
+    </p>
+  </div>
+  <div class="flex gap-4">
+    <a href="/potentials?group=1" class="text-primary hover:underline">← 按行业分组</a>
+    <a href="/" class="text-primary hover:underline">返回首页</a>
+  </div>
+</div>
+
+<!-- 概览 -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+  <div class="rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">挖掘数量</p>
+    <p class="text-3xl font-bold text-primary">{{ meta.count or 0 }}</p>
+  </div>
+  <div class="rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">数据来源</p>
+    <p class="text-lg font-bold text-primary">实时快照 ({{ meta.mode or 'fast' }})</p>
+    <p class="text-xs text-gray-500 mt-1">快照: {{ meta.spot_rows|default('-') }} | 过滤后: {{ meta.filtered_count|default('-') }}</p>
+  </div>
+  <div class="rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">分析耗时</p>
+    <p class="text-3xl font-bold text-primary">{{ meta.elapsed|default(0)|round(2) }}s</p>
+  </div>
+</div>
+
+<!-- 潜力股列表 -->
+<section class="mb-8">
+  <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">📈 潜力股列表</h2>
+  {% if potentials and potentials|length > 0 %}
+  <div class="overflow-x-auto drag-scroll cursor-grab select-none rounded-xl shadow-sm bg-white dark:bg-slate-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+        <tr>
+          <th class="px-4 py-3 font-semibold">代码</th>
+          <th class="px-4 py-3 font-semibold">名称</th>
+          <th class="px-4 py-3 font-semibold">价格</th>
+          <th class="px-4 py-3 font-semibold">涨幅</th>
+          <th class="px-4 py-3 font-semibold">异常分</th>
+          <th class="px-4 py-3 font-semibold">特征标签</th>
+          <th class="px-4 py-3 font-semibold">行业</th>
+          <th class="px-4 py-3 font-semibold">资金突变</th>
+          <th class="px-4 py-3 font-semibold">相对强度</th>
+          <th class="px-4 py-3 font-semibold">主力净流入</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in potentials %}
+        {% set alert = row['alert_level']|default('normal') %}
+        {% set is_high = (alert == 'high') %}
+        {% set is_medium = (alert == 'medium') %}
+        <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors
+                   {% if is_high %}bg-red-50 dark:bg-red-900/10{% elif is_medium %}bg-yellow-50 dark:bg-yellow-900/10{% endif %}">
+          <td class="px-4 py-2 font-mono text-gray-600 dark:text-gray-400">{{ row['代码'] }}</td>
+          <td class="px-4 py-2">
+            {{ row['名称'] }}
+            {% if row.get('is_limit_up') %}
+              <span class="ml-1 px-1.5 py-0.5 text-xs bg-red-500 text-white rounded">涨停</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-2 font-semibold">{{ row['最新价']|default('-') }}</td>
+          <td class="px-4 py-2 {% if row['涨跌幅']|default(0)|float > 5 %}text-red-600 font-bold{% elif row['涨跌幅']|default(0)|float > 0 %}text-red-500{% else %}text-green-500{% endif %}">
+            {{ row['涨跌幅']|default('-') }}
+          </td>
+          <td class="px-4 py-2 font-bold {% if is_high %}text-red-600{% elif is_medium %}text-orange-600{% else %}text-blue-600{% endif %}">
+            {{ row['score']|default(0)|round(0) }}
+          </td>
+          <td class="px-4 py-2 text-xs">{{ row['tags']|default('-') }}</td>
+          <td class="px-4 py-2">{{ row['行业']|default('未知') }}</td>
+          <td class="px-4 py-2 {% if row['fund_jump']|default(0)|float > 0.8 %}text-red-600 font-bold{% elif row['fund_jump']|default(0)|float > 0.6 %}text-orange-600 font-semibold{% endif %}">
+            {{ row['fund_jump']|default(0)|round(2) }}
+          </td>
+          <td class="px-4 py-2 {% if row['rs_price']|default(0)|float > 0.8 %}text-red-600 font-bold{% elif row['rs_price']|default(0)|float > 0.6 %}text-orange-600 font-semibold{% endif %}">
+            {{ row['rs_price']|default(0)|round(2) }}
+          </td>
+          <td class="px-4 py-2">{{ row['主力净流入']|default('-') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">
+    暂无符合条件的潜力股。
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}
+

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}日报中心{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">📄 日报中心</h1>
+    <p class="text-gray-600 dark:text-gray-400 mt-1">目录：{{ reports_dir }}</p>
+  </div>
+  <a href="/" class="text-primary hover:underline">← 返回首页</a>
+</div>
+
+{% if files and files|length > 0 %}
+<div class="overflow-x-auto rounded-xl shadow-sm bg-white dark:bg-slate-800">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+      <tr>
+        <th class="px-6 py-4 font-semibold">文件名</th>
+        <th class="px-6 py-4 font-semibold">大小</th>
+        <th class="px-6 py-4 font-semibold">更新时间</th>
+        <th class="px-6 py-4 font-semibold">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in files %}
+      <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+        <td class="px-6 py-4 font-mono">{{ f.name }}</td>
+        <td class="px-6 py-4">{{ f.size_human }}</td>
+        <td class="px-6 py-4">{{ f.mtime_human }}</td>
+        <td class="px-6 py-4">
+          <a class="text-primary hover:underline mr-4" href="/reports/view/{{ f.name }}">预览</a>
+          <a class="text-primary hover:underline" href="/reports/raw/{{ f.name }}" target="_blank" rel="noopener">下载</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">
+  暂无日报文件。请等待调度生成（默认 15:30 落盘）或检查 ~/.aqquant/reports/ 目录。
+</div>
+{% endif %}
+
+{% endblock %}
+

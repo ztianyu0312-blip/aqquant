@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}{{ industry_name }} - 行业详情{% endblock %}
+
+{% block extra_head %}{% endblock %}
+
+{% block content %}
+
+<!-- 面包屑导航 -->
+<div class="mb-8 flex items-center gap-2 text-sm">
+    <a href="/" class="text-primary dark:text-blue-400 hover:underline">首页</a>
+    <span class="text-gray-400">/</span>
+    <span class="text-gray-600 dark:text-gray-400">{{ industry_name }}</span>
+</div>
+
+<!-- 行业标题 -->
+<div class="mb-8">
+    <div class="flex items-center justify-between mb-4">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white">{{ industry_name }}</h1>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium"
+            :class="'{{ data_source }}'.includes('样本') ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' :
+                     '{{ data_source }}'.includes('数据库') ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' :
+                     'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'">
+            📊 {{ data_source }}数据
+        </div>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400">最后更新：{{ timestamp }}</p>
+</div>
+
+<!-- 数据来源说明 -->
+{% if data_source == '样本数据' %}
+<div class="mb-8 rounded-xl p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700">
+    <p class="text-yellow-800 dark:text-yellow-200 text-sm">
+        <strong>⚠️ 提示：</strong> 当前显示的是内置样本数据，仅供演示参考。请启动数据采集以获取实时数据。
+    </p>
+</div>
+{% endif %}
+
+<!-- 关键指标卡片 -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    {% set comp_count = industry_data.明细|length if industry_data and industry_data.明细 else 0 %}
+    {% set metrics = [
+        ('成分数', comp_count, '📊'),
+        ('平均涨幅', '-', '📈'),
+        ('净流入', '-', '💰'),
+        ('热度评分', '-', '🔥'),
+    ] %}
+    
+    {% for label, value, icon in metrics %}
+    <div class="detail-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">{{ label }}</p>
+                <p class="text-3xl font-bold text-primary">{{ value }}</p>
+            </div>
+            <span class="text-4xl opacity-20">{{ icon }}</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- 成分股详情表格 -->
+<section class="mb-8">
+    <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white">成分股详情</h2>
+    
+    <div class="overflow-x-auto drag-scroll cursor-grab select-none rounded-xl shadow-sm bg-white dark:bg-slate-800">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+                <tr>
+                    <th class="px-6 py-4 font-semibold">排名</th>
+                    <th class="px-6 py-4 font-semibold">代码</th>
+                    <th class="px-6 py-4 font-semibold">名称</th>
+                    <th class="px-6 py-4 font-semibold">涨跌幅</th>
+                    <th class="px-6 py-4 font-semibold">主力净流入</th>
+                    <th class="px-6 py-4 font-semibold">换手率</th>
+                    <th class="px-6 py-4 font-semibold">成交额</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in industry_data.明细 %}
+                <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                    <td class="px-6 py-4 font-bold text-primary">{{ loop.index }}</td>
+                    <td class="px-6 py-4 font-mono text-gray-600 dark:text-gray-400">{{ row['代码'] }}</td>
+                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">{{ row['名称'] }}</td>
+                    <td class="px-6 py-4">
+                        {% set pct = row['涨跌幅'] %}
+                        <span class="font-semibold {{ '-' in (pct|string) and 'text-green-500' or 'text-red-500' }}">{{ pct }}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        {% set inflow = row['主力净流入'] %}
+                        <span class="font-semibold {{ '-' in (inflow|string) and 'text-green-500' or 'text-red-500' }}">{{ inflow }}</span>
+                    </td>
+                    <td class="px-6 py-4">{{ row['换手率'] }}</td>
+                    <td class="px-6 py-4">{{ row['成交额'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+  {% if paging and paging.pages > 1 %}
+  <div class="mt-4 flex items-center justify-between text-sm">
+    <div>共 {{ paging.total }} 条，{{ paging.page }}/{{ paging.pages }} 页，每页 {{ paging.page_size }} 条</div>
+    <div class="space-x-2">
+      {% set prev = paging.page - 1 %}
+      {% set next = paging.page + 1 %}
+      <a href="/details/{{ industry_name }}?page=1&page_size={{ paging.page_size }}" class="px-3 py-1 rounded border hover:bg-gray-50 dark:hover:bg-slate-700">« 首页</a>
+      <a href="/details/{{ industry_name }}?page={{ prev if prev>0 else 1 }}&page_size={{ paging.page_size }}" class="px-3 py-1 rounded border hover:bg-gray-50 dark:hover:bg-slate-700">‹ 上一页</a>
+      <a href="/details/{{ industry_name }}?page={{ next if next<=paging.pages else paging.pages }}&page_size={{ paging.page_size }}" class="px-3 py-1 rounded border hover:bg-gray-50 dark:hover:bg-slate-700">下一页 ›</a>
+      <a href="/details/{{ industry_name }}?page={{ paging.pages }}&page_size={{ paging.page_size }}" class="px-3 py-1 rounded border hover:bg-gray-50 dark:hover:bg-slate-700">末页 »</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<!-- 龙头股分析 -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <!-- 净流入龙头 -->
+    <div class="detail-card">
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">💰 净流入龙头</h3>
+        {% if industry_data.leader_inflow and industry_data.leader_inflow|length > 0 %}
+            {% set leader = industry_data.leader_inflow[0] %}
+            <div class="space-y-3">
+                <div class="metric-row">
+                    <span class="metric-label">代码</span>
+                    <span class="metric-value font-mono">{{ leader['代码'] }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">名称</span>
+                    <span class="metric-value">{{ leader['名称'] }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">涨跌幅</span>
+                    <span class="metric-value" :class="parseFloat('{{ leader['涨跌幅'] }}') > 0 ? 'text-red-500' : 'text-green-500'">
+                        {{ leader['涨跌幅'] }}
+                    </span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">净流入</span>
+                    <span class="metric-value text-blue-500">{{ leader['主力净流入'] }}</span>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-gray-500 dark:text-gray-400">暂无数据</p>
+        {% endif %}
+    </div>
+    
+    <!-- 涨幅龙头 -->
+    <div class="detail-card">
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">📈 涨幅龙头</h3>
+        {% if industry_data.leader_pct and industry_data.leader_pct|length > 0 %}
+            {% set leader = industry_data.leader_pct[0] %}
+            <div class="space-y-3">
+                <div class="metric-row">
+                    <span class="metric-label">代码</span>
+                    <span class="metric-value font-mono">{{ leader['代码'] }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">名称</span>
+                    <span class="metric-value">{{ leader['名称'] }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">涨跌幅</span>
+                    <span class="metric-value text-red-500">{{ leader['涨跌幅'] }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">净流入</span>
+                    <span class="metric-value" :class="parseFloat('{{ leader['主力净流入'] }}') > 0 ? 'text-red-500' : 'text-green-500'">
+                        {{ leader['主力净流入'] }}
+                    </span>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-gray-500 dark:text-gray-400">暂无数据</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 涨停板分析 -->
+{% if limit_up_result.limit_up.summary and limit_up_result.limit_up.summary.get('total_count', 0) > 0 %}
+<section class="mb-8">
+    <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white">🚀 涨停板分析</h2>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="detail-card">
+            <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">涨停家数</p>
+            <p class="text-3xl font-bold text-primary">{{ limit_up_result.limit_up.summary.get('total_count', 0) }}</p>
+        </div>
+        <div class="detail-card">
+            <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">平均强度评分</p>
+            <p class="text-3xl font-bold text-primary">{{ limit_up_result.limit_up.summary.get('avg_strength', '-') }}</p>
+        </div>
+        <div class="detail-card">
+            <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">主要驱动因素</p>
+            <p class="text-lg font-bold text-primary">{{ limit_up_result.limit_up.summary.get('strongest_reason', '-') }}</p>
+        </div>
+    </div>
+    
+    <!-- 涨停股列表 -->
+    {% if limit_up_result.limit_up.stocks and limit_up_result.limit_up.stocks|length > 0 %}
+    <div class="overflow-x-auto rounded-xl shadow-sm bg-white dark:bg-slate-800">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+                <tr>
+                    <th class="px-6 py-4 font-semibold">代码</th>
+                    <th class="px-6 py-4 font-semibold">名称</th>
+                    <th class="px-6 py-4 font-semibold">涨跌幅</th>
+                    <th class="px-6 py-4 font-semibold">净流入</th>
+                    <th class="px-6 py-4 font-semibold">涨停原因</th>
+                    <th class="px-6 py-4 font-semibold">涨停强度</th>
+                    <th class="px-6 py-4 font-semibold">强度评分</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in limit_up_result.limit_up.stocks[:10] %}
+                <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                    <td class="px-6 py-4 font-mono text-gray-600 dark:text-gray-400">{{ row['代码'] }}</td>
+                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">{{ row['名称'] }}</td>
+                    <td class="px-6 py-4 font-bold text-red-500">{{ row['涨跌幅'] }}%</td>
+                    <td class="px-6 py-4">{{ row['净流入'] }}</td>
+                    <td class="px-6 py-4">{{ row['涨停原因'] }}</td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                            :class="'{{ row['涨停强度'] }}'.includes('极强') ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' :
+                                     '{{ row['涨停强度'] }}'.includes('强') ? 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200' :
+                                     'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'">
+                            {{ row['涨停强度'] }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 font-bold">{{ row['强度评分'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+<!-- 炸板风险警示 -->
+{% if limit_up_result.board_break_risk.summary and limit_up_result.board_break_risk.summary.get('high_risk_count', 0) > 0 %}
+<section class="mb-8">
+    <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white">⚠️ 炸板风险警示</h2>
+    
+    <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-6 mb-6">
+        <p class="text-red-800 dark:text-red-200 font-semibold mb-2">
+            🚨 检测到 {{ limit_up_result.board_break_risk.summary.get('high_risk_count', 0) }} 只高风险炸板股
+        </p>
+        <p class="text-red-700 dark:text-red-300 text-sm">
+            平均风险评分：{{ limit_up_result.board_break_risk.summary.get('avg_risk_score', '-') }}/100
+        </p>
+    </div>
+    
+    <!-- 高风险股票 -->
+    {% if limit_up_result.board_break_risk.at_risk and limit_up_result.board_break_risk.at_risk|length > 0 %}
+    <div class="overflow-x-auto rounded-xl shadow-sm bg-white dark:bg-slate-800">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+                <tr>
+                    <th class="px-6 py-4 font-semibold">代码</th>
+                    <th class="px-6 py-4 font-semibold">名称</th>
+                    <th class="px-6 py-4 font-semibold">风险等级</th>
+                    <th class="px-6 py-4 font-semibold">风险评分</th>
+                    <th class="px-6 py-4 font-semibold">预测</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in limit_up_result.board_break_risk.at_risk[:10] %}
+                <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                    <td class="px-6 py-4 font-mono text-gray-600 dark:text-gray-400">{{ row['代码'] }}</td>
+                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">{{ row['名称'] }}</td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                            :class="'{{ row['风险等级'] }}'.includes('极高') ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' :
+                                     '{{ row['风险等级'] }}'.includes('高') ? 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200' :
+                                     'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'">
+                            {{ row['风险等级'] }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 font-bold">{{ row['风险评分'] }}</td>
+                    <td class="px-6 py-4 text-sm">{{ row['预测'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+<!-- 投资建议 -->
+{% if limit_up_result.recommendations %}
+<section class="mb-8">
+    <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white">💡 投资建议</h2>
+    
+    <div class="space-y-3">
+        {% for rec in limit_up_result.recommendations %}
+        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
+            <p class="text-blue-800 dark:text-blue-200">{{ rec }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- 返回按钮 -->
+<div class="text-center mt-12">
+    <a href="/" class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg hover:bg-blue-600 dark:hover:bg-blue-500 transition-colors font-medium">
+        ← 返回首页
+    </a>
+</div>
+
+{% endblock %}
+

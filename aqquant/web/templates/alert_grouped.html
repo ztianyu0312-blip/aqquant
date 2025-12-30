@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}异常行为预警（完整版）{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">⚠️ 异常行为预警系统（完整版）</h1>
+      <p class="text-gray-600 dark:text-gray-400 mt-2">
+        过滤：价格≥5元 | 非ST | 非涨停 | 成交额≥1亿 | 异常分≥45
+      </p>
+      <p class="text-sm text-gray-500 mt-1">
+        最后更新：{{ timestamp }} | 发现 <span class="font-bold text-red-600">{{ meta.high_alerts or 0 }}</span> 只强异常，
+        <span class="font-bold text-orange-600">{{ meta.medium_alerts or 0 }}</span> 只中等异常
+      </p>
+    </div>
+    <div class="flex gap-4">
+      <a href="/alert?group=0" class="text-primary hover:underline">列表视图 →</a>
+      <a href="/potentials" class="text-primary hover:underline">V3版本</a>
+      <a href="/" class="text-primary hover:underline">返回首页</a>
+    </div>
+  </div>
+  
+  <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
+    <h3 class="font-semibold text-blue-900 dark:text-blue-100 mb-2">💡 使用说明</h3>
+    <ul class="text-sm text-blue-800 dark:text-blue-200 space-y-1">
+      <li>• <strong>异常≠买点</strong>：这是观察池，不是买入信号</li>
+      <li>• <strong>强异常（≥70分）</strong>：重点盯盘，等待确认信号（放量突破/板块共振）</li>
+      <li>• <strong>中等异常（55-69分）</strong>：复盘用，次日观察</li>
+      <li>• <strong>核心逻辑</strong>：钱在提前动 + 刻意压价 = 值得等确认</li>
+    </ul>
+  </div>
+</div>
+
+{% for grp in groups %}
+  <details class="mb-4 bg-white dark:bg-slate-800 rounded-xl shadow border border-gray-100 dark:border-slate-700" {{ 'open' if loop.first }}>
+    <summary class="cursor-pointer select-none px-4 py-3 text-lg font-semibold flex justify-between items-center">
+      <span>{{ grp.industry }} <span class="text-sm text-gray-500">({{ grp.count }} 只)</span></span>
+      <span class="text-sm text-gray-400">点击展开/收起</span>
+    </summary>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+          <tr>
+            <th class="px-4 py-3 font-semibold">代码</th>
+            <th class="px-4 py-3 font-semibold">名称</th>
+            <th class="px-4 py-3 font-semibold">价格</th>
+            <th class="px-4 py-3 font-semibold">涨幅</th>
+            <th class="px-4 py-3 font-semibold">异常总分</th>
+            <th class="px-4 py-3 font-semibold">特征标签</th>
+            <th class="px-4 py-3 font-semibold">主动买分</th>
+            <th class="px-4 py-3 font-semibold">资金效率分</th>
+            <th class="px-4 py-3 font-semibold">振幅分</th>
+            <th class="px-4 py-3 font-semibold">VWAP分</th>
+            <th class="px-4 py-3 font-semibold">主力净流入</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for row in grp.stocks %}
+          {% set level = row['异常等级']|default('low') %}
+          {% set is_high = (level == 'high') %}
+          {% set is_medium = (level == 'medium') %}
+          <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors
+                     {% if is_high %}bg-red-50 dark:bg-red-900/10{% elif is_medium %}bg-yellow-50 dark:bg-yellow-900/10{% endif %}">
+            <td class="px-4 py-2 font-mono text-gray-600 dark:text-gray-400">{{ row['代码'] }}</td>
+            <td class="px-4 py-2 font-semibold">{{ row['名称'] }}</td>
+            <td class="px-4 py-2">{{ row['最新价']|default('-') }}</td>
+            <td class="px-4 py-2 {% if row['涨跌幅']|default(0)|float > 5 %}text-red-600 font-bold{% elif row['涨跌幅']|default(0)|float > 0 %}text-red-500{% else %}text-green-500{% endif %}">
+              {{ row['涨跌幅']|default('-') }}
+            </td>
+            <td class="px-4 py-2 font-bold text-xl {% if is_high %}text-red-600{% elif is_medium %}text-orange-600{% else %}text-blue-600{% endif %}">
+              {{ row['异常总分']|default(0)|round(0) }}
+            </td>
+            <td class="px-4 py-2 text-xs">{{ row['特征标签']|default('-') }}</td>
+            <td class="px-4 py-2 {% if row['主动买分']|default(0)|float >= 20 %}text-red-600 font-bold{% endif %}">
+              {{ row['主动买分']|default(0)|round(0) }}
+            </td>
+            <td class="px-4 py-2 {% if row['资金效率分']|default(0)|float >= 10 %}text-red-600 font-bold{% endif %}">
+              {{ row['资金效率分']|default(0)|round(0) }}
+            </td>
+            <td class="px-4 py-2 {% if row['振幅分']|default(0)|float >= 5 %}text-orange-600 font-semibold{% endif %}">
+              {{ row['振幅分']|default(0)|round(0) }}
+            </td>
+            <td class="px-4 py-2 {% if row['VWAP分']|default(0)|float >= 10 %}text-orange-600 font-semibold{% endif %}">
+              {{ row['VWAP分']|default(0)|round(0) }}
+            </td>
+            <td class="px-4 py-2">{{ row['主力净流入']|default('-') }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+{% endfor %}
+
+{% if not groups or groups|length == 0 %}
+<div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500 text-center">
+  暂无符合条件的异常股票（异常分≥45）
+</div>
+{% endif %}
+
+{% endblock %}

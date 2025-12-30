@@ -1,0 +1,730 @@
+{% extends "base.html" %}
+
+{% block title %}连板情绪高度{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function explainCode(code) {
+  try {
+      const enableLLM = (document.getElementById('ai-enable') && document.getElementById('ai-enable').checked) ? 'true' : 'false';
+    const res = await fetch(`/api/mood/explain?code=${encodeURIComponent(code)}&enable_llm=${enableLLM}`);
+    const data = await res.json();
+    if (!data || data.code !== 0) {
+      showExplain(`未获取到说明：${data && data.message ? data.message : '未知错误'}`);
+      return;
+    }
+    const d = data.data || {};
+    const lines = [];
+    lines.push(`<div class='font-bold text-lg mb-1'>${d.name || ''} <span class='font-mono opacity-70'>${d.code || ''}</span></div>`);
+    lines.push(`<div class='text-sm opacity-80 mb-2'>说明来源：${(d.meta && d.meta.ai_used) ? 'AI' : '规则推断'}${d.meta && d.meta.provider ? ' · ' + d.meta.provider : ''}</div>`);
+    lines.push(`<div class='leading-relaxed'>${(d.explain || '').replace(/\n/g, '<br/>')}</div>`);
+    showExplain(lines.join(''));
+  } catch (e) {
+    showExplain(`请求失败：${e}`);
+  }
+}
+
+function showExplain(html) {
+  const dlg = document.getElementById('explain-dialog');
+  const body = document.getElementById('explain-body');
+  if (!dlg || !body) return alert(html.replace(/<[^>]*>/g, ''));
+  body.innerHTML = html;
+  dlg.classList.remove('hidden');
+}
+function closeExplain(){
+  const dlg = document.getElementById('explain-dialog');
+  if (dlg) dlg.classList.add('hidden');
+}
+</script>
+{% endblock %}
+
+<!-- 简单解释弹窗 -->
+<div id="explain-dialog" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+  <div class="absolute inset-0 bg-black/40" onclick="closeExplain()"></div>
+  <div class="relative max-w-2xl w-[90%] bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-gray-200 dark:border-slate-700 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <div class="text-lg font-bold">涨停原因说明</div>
+      <button class="text-sm underline" onclick="closeExplain()">关闭</button>
+    </div>
+    <div id="explain-body" class="text-sm leading-6"></div>
+  </div>
+</div>
+
+{% block content %}
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">🚀 连板情绪高度</h1>
+    <p class="text-gray-600 dark:text-gray-400 mt-1">最后更新：{{ timestamp }}</p>
+  </div>
+  <a href="/" class="text-primary hover:underline">← 返回首页</a>
+</div>
+
+<!-- 情绪概览 -->
+<section class="mb-8">
+  <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">📊 连板情绪概览</h2>
+  <div class="mb-3 text-sm text-gray-600 dark:text-gray-300 bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl px-4 py-3">
+    <span>情绪评分：<b class="text-primary">{{ today.mood_score or 0 }}</b>（{{ today.mood_level or '-' }}）</span>
+    <span class="mx-2">|</span>
+    <span>涨停家数：<b>{{ today.total_count or 0 }}</b></span>
+    <span class="mx-2">|</span>
+    <span>连板家数(≥2)：<b>{{ today.continuous_board or 0 }}</b></span>
+    <span class="mx-2">|</span>
+    <span>首板：<b>{{ today.first_board or 0 }}</b></span>
+    <span class="mx-2">|</span>
+    <span>二板：<b>{{ today.second_board or 0 }}</b></span>
+    <span class="mx-2">|</span>
+    <span>三板：<b>{{ today.third_board or 0 }}</b></span>
+    <span class="mx-2">|</span>
+    <span>空间板(≥5)：<b>{{ today.space_board or 0 }}</b></span>
+    <span class="mx-2">|</span>
+    <span>晋级率：<b>{{ (today.upgrade_rate*100)|round(1) if today.upgrade_rate is defined else 0 }}%</b></span>
+    <span class="mx-2">|</span>
+    <span>炸板率：<b>{{ (today.blast_rate*100)|round(1) if today.blast_rate is defined else 0 }}%</b></span>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div class="rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+      <p class="text-sm text-gray-500">情绪评分</p>
+      <p class="text-3xl font-extrabold text-primary">{{ today.mood_score or 0 }}</p>
+      <p class="text-xs text-gray-500">等级：{{ today.mood_level or '-' }}</p>
+    </div>
+    <div class="rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+      <p class="text-sm text-gray-500">涨停家数</p>
+      <p class="text-3xl font-extrabold">{{ today.total_count or 0 }}</p>
+      <p class="text-xs text-gray-500">统计口径：当日</p>
+    </div>
+    <div class="rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+      <p class="text-sm text-gray-500">连板家数(≥2)</p>
+      <p class="text-3xl font-extrabold">{{ today.continuous_board or 0 }}</p>
+      <p class="text-xs text-gray-500">晋级率：{{ (today.upgrade_rate*100)|round(1) if today.upgrade_rate is defined else 0 }}%</p>
+    </div>
+    <div class="rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+      <p class="text-sm text-gray-500">空间板(≥5)</p>
+      <p class="text-3xl font-extrabold">{{ today.space_board or 0 }}</p>
+      <p class="text-xs text-gray-500">—</p>
+    </div>
+    <div class="rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+      <p class="text-sm text-gray-500">炸板率</p>
+      <p class="text-3xl font-extrabold text-{{ 'danger' if (today.blast_rate or 0) > 0.4 else 'success' }}">{{ (today.blast_rate*100)|round(1) if today.blast_rate is defined else 0 }}%</p>
+      <p class="text-xs text-gray-500">平均开板：{{ today.avg_open_times|round(2) if today.avg_open_times is defined else 0 }}</p>
+    </div>
+    <div class="rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+      <p class="text-sm text-gray-500">来源</p>
+      <p class="text-lg font-bold text-primary">{{ meta.source|default('akshare') }}</p>
+      <p class="text-xs text-gray-500">耗时：{{ meta.elapsed|default(0)|round(2) }}s</p>
+    </div>
+  </div>
+  <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+      <p class="text-sm text-gray-500">首板数量</p>
+      <p class="text-2xl font-extrabold">{{ today.first_board or 0 }}</p>
+    </div>
+    <div class="rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+      <p class="text-sm text-gray-500">二板数量</p>
+      <p class="text-2xl font-extrabold">{{ today.second_board or 0 }}</p>
+    </div>
+    <div class="rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+      <p class="text-sm text-gray-500">三板数量</p>
+      <p class="text-2xl font-extrabold">{{ today.third_board or 0 }}</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2板及以上（层级可展开） -->
+<section class="mb-8">
+  <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">🧱 2板及以上（可展开）</h2>
+  {% if board_groups and board_groups|length > 0 %}
+    <div class="space-y-3">
+      {% for grp in board_groups %}
+      {% set b = grp['height'] %}
+      {% set badge = 'bg-emerald-100 text-emerald-800' %}
+      {% if b >= 5 %}{% set badge = 'bg-red-100 text-red-800' %}
+      {% elif b >= 4 %}{% set badge = 'bg-fuchsia-100 text-fuchsia-800' %}
+      {% elif b >= 3 %}{% set badge = 'bg-blue-100 text-blue-800' %}
+      {% endif %}
+      <details class="rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden" {% if loop.first %}open{% endif %}>
+        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer select-none">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ badge }}">{{ b }} 板</span>
+            <span class="text-sm text-gray-600 dark:text-gray-300">共 {{ grp['count'] }} 只</span>
+          </div>
+          <div class="text-xs text-gray-500">点击展开/收起</div>
+        </summary>
+        <div class="px-4 pb-3">
+          <div class="overflow-x-auto rounded-lg">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+                <tr>
+                  <th class="px-3 py-2 font-semibold">代码</th>
+                  <th class="px-3 py-2 font-semibold">名称</th>
+                  <th class="px-3 py-2 font-semibold">题材</th>
+                  <th class="px-3 py-2 font-semibold">行业</th>
+                  <th class="px-3 py-2 font-semibold">打开</th>
+                  <th class="px-3 py-2 font-semibold">主力净流入</th>
+                  <th class="px-3 py-2 font-semibold">换手率</th>
+                  <th class="px-3 py-2 font-semibold">涨停原因</th>
+                  <th class="px-3 py-2 font-semibold">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in grp['items'] %}
+                {% if loop.index <= 50 %}
+                <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50">
+                  <td class="px-3 py-1.5 font-mono">{{ r['代码'] }}</td>
+                  <td class="px-3 py-1.5">{{ r['名称'] }}</td>
+                  <td class="px-3 py-1.5">{{ r['题材'] }}</td>
+                  <td class="px-3 py-1.5">{{ r['行业'] }}</td>
+                  <td class="px-3 py-1.5">{{ r['打开次数'] }}</td>
+                  <td class="px-3 py-1.5">{{ r['主力净流入'] }}</td>
+                  <td class="px-3 py-1.5">{{ r['换手率'] }}</td>
+                  <td class="px-3 py-1.5 truncate max-w-[22rem]">{{ r['涨停原因'] }}</td>
+                  <td class="px-3 py-1.5"><button class="text-[11px] underline" onclick="explainCode('{{ r['代码'] }}')">解释</button></td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if grp['items']|length > 50 %}
+          <div class="mt-2 text-[11px] text-gray-500">已展示前 50 条，完整数据见下方“涨停池”。</div>
+          {% endif %}
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">暂无 2板及以上。</div>
+  {% endif %}
+</section>
+
+<!-- 近2日晋级（可展开） -->
+<section class="mb-8">
+  <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">🔁 近2日晋级（T-1 → T）</h2>
+  {% if promo2 and promo2.overview %}
+  <div class="mb-3 text-sm text-gray-600 dark:text-gray-300 bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl px-4 py-3">
+    <span>T：<b>{{ promo2.overview['T'] }}</b></span>
+    <span class="mx-2">|</span>
+    <span>T-1：<b>{{ promo2.overview['T-1'] }}</b></span>
+    <span class="mx-2">|</span>
+    <span>晋级总数：<b>{{ promo2.overview['count'] }}</b></span>
+    <span class="mx-2">|</span>
+    <span>1→2：<b>{{ promo2.overview['promotions'][1] }}</b></span>
+    <span class="mx-2">|</span>
+    <span>2→3：<b>{{ promo2.overview['promotions'][2] }}</b></span>
+    <span class="mx-2">|</span>
+    <span>3→4：<b>{{ promo2.overview['promotions'][3] }}</b></span>
+    <span class="mx-2">|</span>
+    <span>4→5：<b>{{ promo2.overview['promotions'][4] }}</b></span>
+  </div>
+  <details class="rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden" open>
+    <summary class="flex items-center justify-between px-4 py-3 cursor-pointer select-none">
+      <div class="text-sm">晋级个股（Top 100）</div>
+      <div class="text-xs text-gray-500">点击展开/收起</div>
+    </summary>
+    <div class="px-4 pb-3">
+      {% set ps = promo2.stocks or [] %}
+      {% if ps and ps|length > 0 %}
+      <div class="overflow-x-auto rounded-lg">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+            <tr>
+              <th class="px-3 py-2 font-semibold">代码</th>
+              <th class="px-3 py-2 font-semibold">名称</th>
+              <th class="px-3 py-2 font-semibold">晋级</th>
+              <th class="px-3 py-2 font-semibold">原因</th>
+              <th class="px-3 py-2 font-semibold">打开</th>
+              <th class="px-3 py-2 font-semibold">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in ps[:100] %}
+            <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50">
+              <td class="px-3 py-1.5 font-mono">{{ r['代码'] }}</td>
+              <td class="px-3 py-1.5">{{ r['名称'] }}</td>
+              <td class="px-3 py-1.5">{{ r['晋级'] }}（T-1: {{ r['T-1'] }} → T: {{ r['T'] }}）</td>
+              <td class="px-3 py-1.5 truncate max-w-[18rem]">{{ r['涨停原因'] }}</td>
+              <td class="px-3 py-1.5">{{ r['打开次数'] }}</td>
+              <td class="px-3 py-1.5"><button class="text-[11px] underline" onclick="explainCode('{{ r['代码'] }}')">解释</button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-sm text-gray-500">暂无晋级个股（可能数据源暂未返回“连板数”）。</div>
+      {% endif %}
+    </div>
+  </details>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+    <div class="rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <div class="px-4 py-3 text-sm font-bold">题材晋级概览</div>
+      <div class="px-4 pb-3">
+        {% set tgroups = promo2_theme_groups or [] %}
+        {% if tgroups and tgroups|length > 0 %}
+        <div class="space-y-2">
+          {% for g in tgroups %}
+          <details class="rounded-lg border border-gray-200 dark:border-slate-700 overflow-hidden" {% if loop.index <= 3 %}open{% endif %}>
+            <summary class="flex items-center justify-between px-3 py-2 cursor-pointer select-none">
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-semibold">{{ g['key'] }}</span>
+                <span class="text-xs text-gray-500">家数 {{ g['count'] }} · 最高连板 {{ g['max_lb'] }}</span>
+              </div>
+              <div class="text-xs text-gray-500">展开/收起</div>
+            </summary>
+            <div class="px-3 pb-2">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+                    <tr>
+                      <th class="px-2 py-1.5">代码</th>
+                      <th class="px-2 py-1.5">名称</th>
+                      <th class="px-2 py-1.5">晋级</th>
+                      <th class="px-2 py-1.5">连板(T)</th>
+                      <th class="px-2 py-1.5">主力净流入</th>
+                      <th class="px-2 py-1.5">换手率</th>
+                      <th class="px-2 py-1.5">原因</th>
+                      <th class="px-2 py-1.5">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for r in g['items'][:80] %}
+                    <tr class="border-b border-gray-200 dark:border-slate-700">
+                      <td class="px-2 py-1.5 font-mono">{{ r['代码'] }}</td>
+                      <td class="px-2 py-1.5">{{ r['名称'] }}</td>
+                      <td class="px-2 py-1.5">{{ r['晋级'] }}</td>
+                      <td class="px-2 py-1.5">{{ r['T'] }}</td>
+                      <td class="px-2 py-1.5">{{ r['主力净流入'] }}</td>
+                      <td class="px-2 py-1.5">{{ r['换手率'] }}</td>
+                      <td class="px-2 py-1.5 truncate max-w-[16rem]">{{ r['涨停原因'] }}</td>
+                      <td class="px-2 py-1.5"><button class="text-[11px] underline" onclick="explainCode('{{ r['代码'] }}')">解释</button></td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-sm text-gray-500">暂无题材晋级统计。</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <div class="px-4 py-3 text-sm font-bold">行业晋级概览</div>
+      <div class="px-4 pb-3">
+        {% set igroups = promo2_industry_groups or [] %}
+        {% if igroups and igroups|length > 0 %}
+        <div class="space-y-2">
+          {% for g in igroups %}
+          <details class="rounded-lg border border-gray-200 dark:border-slate-700 overflow-hidden" {% if loop.index <= 3 %}open{% endif %}>
+            <summary class="flex items-center justify-between px-3 py-2 cursor-pointer select-none">
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-semibold">{{ g['key'] }}</span>
+                <span class="text-xs text-gray-500">家数 {{ g['count'] }} · 最高连板 {{ g['max_lb'] }}</span>
+              </div>
+              <div class="text-xs text-gray-500">展开/收起</div>
+            </summary>
+            <div class="px-3 pb-2">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+                    <tr>
+                      <th class="px-2 py-1.5">代码</th>
+                      <th class="px-2 py-1.5">名称</th>
+                      <th class="px-2 py-1.5">晋级</th>
+                      <th class="px-2 py-1.5">连板(T)</th>
+                      <th class="px-2 py-1.5">主力净流入</th>
+                      <th class="px-2 py-1.5">换手率</th>
+                      <th class="px-2 py-1.5">原因</th>
+                      <th class="px-2 py-1.5">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for r in g['items'][:80] %}
+                    <tr class="border-b border-gray-200 dark:border-slate-700">
+                      <td class="px-2 py-1.5 font-mono">{{ r['代码'] }}</td>
+                      <td class="px-2 py-1.5">{{ r['名称'] }}</td>
+                      <td class="px-2 py-1.5">{{ r['晋级'] }}</td>
+                      <td class="px-2 py-1.5">{{ r['T'] }}</td>
+                      <td class="px-2 py-1.5">{{ r['主力净流入'] }}</td>
+                      <td class="px-2 py-1.5">{{ r['换手率'] }}</td>
+                      <td class="px-2 py-1.5 truncate max-w-[16rem]">{{ r['涨停原因'] }}</td>
+                      <td class="px-2 py-1.5"><button class="text-[11px] underline" onclick="explainCode('{{ r['代码'] }}')">解释</button></td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-sm text-gray-500">暂无行业晋级统计。</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">暂无晋级数据（可能数据源受限）。</div>
+  {% endif %}
+</section>
+
+<!-- 近3日晋级链条（可展开） -->
+<section class="mb-8">
+  <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">⛓️ 近3日晋级链条（T-2 → T-1 → T）</h2>
+  {% if promo3 and promo3.chains and promo3.chains|length > 0 %}
+  <details class="rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden" open>
+    <summary class="flex items-center justify-between px-4 py-3 cursor-pointer select-none">
+      <div class="text-sm">常见链条Top</div>
+      <div class="text-xs text-gray-500">点击展开/收起</div>
+    </summary>
+    <div class="px-4 pb-3">
+      <div class="overflow-x-auto rounded-lg">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+            <tr>
+              <th class="px-3 py-2 font-semibold">链条</th>
+              <th class="px-3 py-2 font-semibold">家数</th>
+              <th class="px-3 py-2 font-semibold">代表</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in promo3.chains %}
+            <tr class="border-b border-gray-200 dark:border-slate-700">
+              <td class="px-3 py-1.5">{{ c['链条'] }}</td>
+              <td class="px-3 py-1.5">{{ c['家数'] }}</td>
+              <td class="px-3 py-1.5">{{ c['代表'] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+  {% else %}
+  <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">暂无三日链条数据。</div>
+  {% endif %}
+</section>
+
+<!-- 连板梯队 -->
+<section class="mb-8">
+  <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">🪜 连板梯队</h2>
+  {% if ladder and ladder|length > 0 %}
+  <div class="overflow-x-auto rounded-xl shadow-sm bg-white dark:bg-slate-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+        <tr>
+          <th class="px-6 py-4 font-semibold">连板高度</th>
+          <th class="px-6 py-4 font-semibold">数量</th>
+          <th class="px-6 py-4 font-semibold">代表股票</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in ladder %}
+        <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+          <td class="px-6 py-3">{{ row['连板高度'] }}</td>
+          <td class="px-6 py-3">{{ row['数量'] }}</td>
+          <td class="px-6 py-3">{{ row['代表股票'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">
+    暂无梯队数据。
+  </div>
+  {% endif %}
+</section>
+
+<!-- 题材热度与原因汇总 -->
+<section class="mb-8">
+  <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">📚 题材热度与原因汇总</h2>
+  {% if theme_summary and theme_summary|length > 0 %}
+  <div class="overflow-x-auto rounded-xl shadow-sm bg-white dark:bg-slate-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+        <tr>
+          <th class="px-6 py-4 font-semibold">题材</th>
+          <th class="px-6 py-4 font-semibold">家数</th>
+          <th class="px-6 py-4 font-semibold">最高连板</th>
+          <th class="px-6 py-4 font-semibold">常见原因</th>
+          <th class="px-6 py-4 font-semibold">代表股票</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in theme_summary %}
+        <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+          <td class="px-6 py-3">{{ t['题材'] }}</td>
+          <td class="px-6 py-3">{{ t['家数'] }}</td>
+          <td class="px-6 py-3">{{ t['最高连板'] }}</td>
+          <td class="px-6 py-3">{{ t['常见原因'] }}</td>
+          <td class="px-6 py-3">{{ t['代表股票'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">暂无题材汇总。</div>
+  {% endif %}
+</section>
+
+<!-- 首板观察（按主力净流入排序） -->
+<section class="mb-8">
+  <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">👀 首板观察</h2>
+  {% if first_boards and first_boards|length > 0 %}
+  <div class="overflow-x-auto rounded-xl shadow-sm bg-white dark:bg-slate-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+        <tr>
+          <th class="px-6 py-4 font-semibold">代码</th>
+          <th class="px-6 py-4 font-semibold">名称</th>
+          <th class="px-6 py-4 font-semibold">题材</th>
+          <th class="px-6 py-4 font-semibold">行业</th>
+          <th class="px-6 py-4 font-semibold">涨停原因</th>
+          <th class="px-6 py-4 font-semibold">主力净流入</th>
+          <th class="px-6 py-4 font-semibold">换手率</th>
+          <th class="px-6 py-4 font-semibold">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in first_boards %}
+        <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+          <td class="px-6 py-3 font-mono">{{ r['代码'] }}</td>
+          <td class="px-6 py-3">{{ r['名称'] }}</td>
+          <td class="px-6 py-3">{{ r['题材'] }}</td>
+          <td class="px-6 py-3">{{ r['行业'] }}</td>
+          <td class="px-6 py-3">{{ r['涨停原因'] }}</td>
+          <td class="px-6 py-3">{{ r['主力净流入'] }}</td>
+          <td class="px-6 py-3">{{ r['换手率'] }}</td>
+          <td class="px-6 py-3"><button class="text-xs underline" onclick="explainCode('{{ r['代码'] }}')">补充解释</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">暂无首板数据。</div>
+  {% endif %}
+</section>
+
+<!-- AI 龙头情绪复盘（旁路，不影响主功能） -->
+<section class="mb-8">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">🧠 AI 龙头情绪复盘</h2>
+    <div class="flex items-center gap-2">
+      <label class="text-xs text-gray-500">
+        <input id="ai-enable" type="checkbox" class="mr-1" />启用大模型
+      </label>
+      <button id="ai-refresh" class="px-3 py-1.5 text-xs rounded border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700">
+        生成/刷新
+      </button>
+    </div>
+  </div>
+
+  <div id="ai-hint" class="mb-2 text-xs text-gray-500">
+    默认关闭大模型：勾选“启用大模型”后会调用阿里通义生成增强复盘；失败会自动降级为模板。
+  </div>
+
+  <div id="ai-loading" class="hidden rounded-xl p-4 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm text-gray-600 dark:text-gray-300">
+    正在生成复盘，请稍候…
+  </div>
+
+  <div id="ai-error" class="hidden rounded-xl p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-200"></div>
+
+  <div class="rounded-xl p-4 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700">
+    <div id="ai-meta" class="text-[11px] text-gray-500 mb-3"></div>
+    <div id="ai-md" class="prose dark:prose-invert max-w-none"></div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const btn = document.getElementById('ai-refresh');
+  const ck = document.getElementById('ai-enable');
+  const loading = document.getElementById('ai-loading');
+  const err = document.getElementById('ai-error');
+  const mdBox = document.getElementById('ai-md');
+  const metaBox = document.getElementById('ai-meta');
+
+  // 记住用户选择
+  try {
+    const saved = localStorage.getItem('aq_ai_enable');
+    if (saved === '1') ck.checked = true;
+  } catch(e) {}
+
+  async function loadAI(){
+    if (!btn) return;
+    err.classList.add('hidden');
+    err.textContent = '';
+    loading.classList.remove('hidden');
+    mdBox.innerHTML = '<div class="text-sm text-gray-500">生成中…</div>';
+    metaBox.textContent = '';
+
+    const enable = ck && ck.checked;
+    try { localStorage.setItem('aq_ai_enable', enable ? '1' : '0'); } catch(e) {}
+
+    const qs = new URLSearchParams();
+    if (enable) qs.set('enable_llm', 'true');
+    // 这里不强制 date，让后端默认当天；如需加日期筛选，可扩展为页面日期控件
+
+    const url = '/api/mood/ai_analysis?' + qs.toString();
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (!data || data.code !== 0) {
+      throw new Error((data && data.message) ? data.message : 'unknown error');
+    }
+
+    const markdown = (data.data && data.data.markdown) ? data.data.markdown : '';
+    const meta = (data.data && data.data.meta) ? data.data.meta : {};
+
+    // 渲染 Markdown
+    if (window.marked && typeof window.marked.parse === 'function') {
+      mdBox.innerHTML = window.marked.parse(markdown);
+    } else {
+      mdBox.innerHTML = '<pre style="white-space: pre-wrap">' + (markdown || '') + '</pre>';
+    }
+
+    // meta
+    const parts = [];
+    if (meta.date) parts.push('date=' + meta.date);
+    parts.push('enable_llm=' + (enable ? 'true' : 'false'));
+    if (meta.elapsed != null) parts.push('elapsed=' + Number(meta.elapsed).toFixed(2) + 's');
+    if (meta.errors && meta.errors.length) parts.push('warn=' + meta.errors.join('; '));
+    metaBox.textContent = parts.join(' | ');
+
+  } catch(e) {
+    err.textContent = 'AI复盘生成失败：' + e;
+    err.classList.remove('hidden');
+    mdBox.innerHTML = '<div class="text-sm text-gray-500">请稍后重试，或先关闭“启用大模型”使用模板复盘。</div>';
+  } finally {
+    loading.classList.add('hidden');
+  }
+
+  if (btn) btn.addEventListener('click', loadAI);
+  // 页面加载时先跑一次模板（不调用大模型）
+  loadAI();
+})();
+</script>
+
+<!-- 短线可参与票集合 -->
+<section class="mb-8">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">🎯 短线可参与票集合</h2>
+    <div class="text-sm text-gray-500">来源：{{ cand_meta.source|default('akshare') }}，耗时：{{ cand_meta.elapsed|default(0)|round(2) }}s</div>
+  </div>
+  {% if candidates and candidates|length > 0 %}
+  <div class="overflow-x-auto drag-scroll cursor-grab select-none rounded-xl shadow-sm bg-white dark:bg-slate-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+        <tr>
+          <th class="px-6 py-4 font-semibold">代码</th>
+          <th class="px-6 py-4 font-semibold">名称</th>
+          <th class="px-6 py-4 font-semibold">题材</th>
+          <th class="px-6 py-4 font-semibold">行业</th>
+          <th class="px-6 py-4 font-semibold">连板高度</th>
+          <th class="px-6 py-4 font-semibold">打开次数</th>
+          <th class="px-6 py-4 font-semibold">涨停原因</th>
+          <th class="px-6 py-4 font-semibold">换手率</th>
+          <th class="px-6 py-4 font-semibold">主力净流入</th>
+          <th class="px-6 py-4 font-semibold">流通市值</th>
+          <th class="px-6 py-4 font-semibold">综合评分</th>
+          <th class="px-6 py-4 font-semibold">入场建议</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in candidates %}
+        <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+          <td class="px-6 py-3 font-mono text-gray-600 dark:text-gray-400">{{ row['代码'] }}</td>
+          <td class="px-6 py-3">{{ row['名称'] }}</td>
+          <td class="px-6 py-3">{{ row['题材'] }}</td>
+          <td class="px-6 py-3">{{ row['行业'] }}</td>
+          <td class="px-6 py-3">{{ row['连板数'] }}</td>
+          <td class="px-6 py-3">{{ row['打开次数'] }}</td>
+          <td class="px-6 py-3">{{ row['涨停原因'] }}</td>
+          <td class="px-6 py-3">{{ row['换手率'] }}</td>
+          <td class="px-6 py-3">{{ row['主力净流入'] }}</td>
+          <td class="px-6 py-3">{{ row['流通市值'] }}</td>
+          <td class="px-6 py-3 font-bold text-blue-600 dark:text-blue-400">{{ row['综合评分'] }}</td>
+          <td class="px-6 py-3">{{ row['入场建议'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">
+    暂无候选数据。
+  </div>
+  {% endif %}
+</section>
+
+<!-- 涨停池（分页） -->
+<section class="mb-8">
+  <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">📈 涨停池</h2>
+  {% if limitup_pool and limitup_pool|length > 0 %}
+  <div class="overflow-x-auto drag-scroll cursor-grab select-none rounded-xl shadow-sm bg-white dark:bg-slate-800">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+        <tr>
+          <th class="px-6 py-4 font-semibold">代码</th>
+          <th class="px-6 py-4 font-semibold">名称</th>
+          <th class="px-6 py-4 font-semibold">题材</th>
+          <th class="px-6 py-4 font-semibold">行业</th>
+          <th class="px-6 py-4 font-semibold">连板高度</th>
+          <th class="px-6 py-4 font-semibold">打开次数</th>
+          <th class="px-6 py-4 font-semibold">涨停原因</th>
+          <th class="px-6 py-4 font-semibold">涨跌幅</th>
+          <th class="px-6 py-4 font-semibold">换手率</th>
+          <th class="px-6 py-4 font-semibold">成交额</th>
+          <th class="px-6 py-4 font-semibold">主力净流入</th>
+          <th class="px-6 py-4 font-semibold">流通市值</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in limitup_pool %}
+        <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+          <td class="px-6 py-3 font-mono text-gray-600 dark:text-gray-400">{{ row['代码'] }}</td>
+          <td class="px-6 py-3">{{ row['名称'] }}</td>
+          <td class="px-6 py-3">{{ row['题材'] }}</td>
+          <td class="px-6 py-3">{{ row['行业'] }}</td>
+          <td class="px-6 py-3">{{ row['连板数'] }}</td>
+          <td class="px-6 py-3">{{ row['打开次数'] }}</td>
+          <td class="px-6 py-3">{{ row['涨停原因'] }}</td>
+          <td class="px-6 py-3">{{ row['涨跌幅'] }}</td>
+          <td class="px-6 py-3">{{ row['换手率'] }}</td>
+          <td class="px-6 py-3">{{ row['成交额'] }}</td>
+          <td class="px-6 py-3">{{ row['主力净流入'] }}</td>
+          <td class="px-6 py-3">{{ row['流通市值'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">
+    暂无涨停池数据。
+  </div>
+  {% endif %}
+  {% if paging and paging.pages > 1 %}
+  <div class="mt-4 flex items-center justify-between text-sm">
+    <div>共 {{ paging.total }} 条，{{ paging.page }}/{{ paging.pages }} 页，每页 {{ paging.page_size }} 条</div>
+    <div class="space-x-2">
+      {% set prev = paging.page - 1 %}
+      {% set next = paging.page + 1 %}
+      <a href="/mood?page=1&page_size={{ paging.page_size }}" class="px-3 py-1 rounded border hover:bg-gray-50 dark:hover:bg-slate-700">« 首页</a>
+      <a href="/mood?page={{ prev if prev>0 else 1 }}&page_size={{ paging.page_size }}" class="px-3 py-1 rounded border hover:bg-gray-50 dark:hover:bg-slate-700">‹ 上一页</a>
+      <a href="/mood?page={{ next if next<=paging.pages else paging.pages }}&page_size={{ paging.page_size }}" class="px-3 py-1 rounded border hover:bg-gray-50 dark:hover:bg-slate-700">下一页 ›</a>
+      <a href="/mood?page={{ paging.pages }}&page_size={{ paging.page_size }}" class="px-3 py-1 rounded border hover:bg-gray-50 dark:hover:bg-slate-700">末页 »</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}
+
+

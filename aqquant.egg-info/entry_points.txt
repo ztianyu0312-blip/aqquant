@@ -1,0 +1,4 @@
+[console_scripts]
+aqquant-api = aqquant.api.server:cli
+aqquant-app = aqquant.ui.launch:cli
+aqquant-report = aqquant.report.daily:cli

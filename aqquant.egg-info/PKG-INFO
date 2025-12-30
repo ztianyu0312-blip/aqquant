@@ -1,0 +1,284 @@
+Metadata-Version: 2.4
+Name: aqquant
+Version: 0.2.0
+Summary: A-share quantitative analysis toolkit: fund flow, backtest, reports, GUI
+Author-email: AQ Quant <dev@example.com>
+License: MIT
+Project-URL: Homepage, https://example.com/aqquant
+Project-URL: Repository, https://github.com/example/aqquant
+Keywords: quant,akshare,backtrader,quantstats,a-share,fund flow,streamlit
+Requires-Python: >=3.8
+Description-Content-Type: text/markdown
+Requires-Dist: akshare>=1.14.0
+Requires-Dist: pandas>=1.3.0
+Requires-Dist: numpy>=1.21.0
+Requires-Dist: schedule>=1.1.0
+Requires-Dist: openpyxl<3.2.0,>=3.1.0
+Requires-Dist: backtrader>=1.9.76
+Requires-Dist: quantstats>=0.0.59
+Requires-Dist: matplotlib>=3.5.0
+Requires-Dist: seaborn>=0.12.0
+Requires-Dist: plotly>=5.0.0
+Requires-Dist: requests>=2.28.0
+Requires-Dist: streamlit>=1.32.0
+Requires-Dist: fastapi>=0.110.0
+Requires-Dist: uvicorn>=0.23.0
+Requires-Dist: jinja2>=3.1.0
+
+# 量化分析工具 - A股资金流向实时分析 + 策略回测 + 性能报告
+
+一个功能完整的Python量化分析工具，集成了AKShare、Backtrader、QuantStats等顶级开源项目，提供从数据获取、策略回测到性能分析的完整工具链。
+
+## 功能特性
+
+### 📊 核心功能 (quant_tool.py)
+- ✅ **全市场汇总** - 获取整体资金流向统计
+- ✅ **尾盘抢筹** - 找净流入Top N的股票
+- ✅ **主力出逃** - 找净流出Top N的股票
+- ✅ **板块分析** - 分析特定板块的资金流向
+- ✅ **条件筛选** - 按多条件筛选股票
+- ✅ **数据导出** - 导出结果到CSV
+
+### 🔬 高级分析 (advanced_analysis.py)
+- 📊 **板块相关性分析** - 分析多个板块间的资金流向
+- [object Object] - 找涨幅大且有资金流入的股票
+- 🌊 **波动性分析** - 找波动大但资金流入的股票
+- 🎯 **反向分析** - 找抄底机会（跌幅大但资金流入）
+- 📐 **分布分析** - 分析资金流向的统计特征
+- 🔥 **热门股票** - 综合评分排行
+
+### 🚀 策略回测 (backtest_engine.py) - **新增**
+- ⚡ **资金流策略** - 基于主力资金流向的交易策略
+- 💹 **动量策略** - 基于涨幅和资金流的组合策略
+- 📊 **完整回测框架** - 支持自定义策略开发
+- 📈 **性能指标** - 夏普比率、索提诺比率、最大回撤等
+
+### 📋 性能报告 (report_generator.py) - **新增**
+- 📊 **性能指标汇总** - 年化收益率、夏普比率、最大回撤等
+- 📈 **可视化图表** - 累计收益率、回撤曲线、月度热力图
+- 📑 **HTML报告** - 一键生成完整的性能分析报告
+- 💼 **投资组合分析** - 持仓管理、权重分析、价值评估
+
+## 安装依赖
+
+```bash
+pip install akshare pandas numpy
+```
+
+## 快速开始
+
+### 基础使用
+
+```python
+from quant_tool import QuantTool
+
+# 初始化工具
+tool = QuantTool()
+
+# 获取全市场汇总
+tool.get_market_summary()
+
+# 获取尾盘抢筹Top 10
+tool.get_top_inflow(top_n=10)
+
+# 获取主力出逃Top 10
+tool.get_top_outflow(top_n=10)
+
+# 分析电子板块
+tool.get_sector_analysis('电子')
+
+# 筛选条件：净流入>1亿，涨幅在-5%~5%
+filtered = tool.filter_by_criteria(min_inflow=1, min_increase=-5, max_increase=5)
+
+# 导出数据
+tool.export_to_csv(filtered)
+```
+
+### 高级使用
+
+```python
+from advanced_analysis import AdvancedAnalysis
+
+analyzer = AdvancedAnalysis()
+
+# 板块相关性分析
+analyzer.correlation_analysis(['电子', '医药', '金融'])
+
+# 动量分析
+analyzer.momentum_analysis(top_n=20)
+
+# 反向分析（抄底机会）
+analyzer.contrarian_analysis(top_n=20)
+
+# 热门股票排行
+analyzer.get_hot_stocks(top_n=20)
+
+# 分布分析
+analyzer.distribution_analysis()
+```
+
+## API 文档
+
+### QuantTool 类
+
+#### `__init__(date=None)`
+初始化工具
+- `date`: 查询日期，格式'YYYYMMDD'，默认为今天
+
+#### `fetch_spot_data()`
+获取所有A股实时行情数据
+
+#### `fetch_fund_flow(market='all')`
+获取资金流向数据
+- `market`: 'all'全市场, 'sh'沪深, 'sz'深市
+
+#### `get_top_inflow(top_n=10)`
+获取净流入Top N的股票
+
+#### `get_top_outflow(top_n=10)`
+获取净流出Top N的股票
+
+#### `get_sector_analysis(sector_name)`
+分析特定板块的资金流向
+
+#### `get_market_summary()`
+获取全市场资金流向汇总
+
+#### `filter_by_criteria(min_inflow=0, max_increase=None, min_increase=None)`
+按条件筛选股票
+- `min_inflow`: 最小净流入(亿元)
+- `max_increase`: 最大涨跌幅(%)
+- `min_increase`: 最小涨跌幅(%)
+
+#### `export_to_csv(data, filename=None)`
+导出数据到CSV
+
+### AdvancedAnalysis 类
+
+#### `correlation_analysis(sector_list)`
+分析多个板块间的资金流向相关性
+
+#### `momentum_analysis(top_n=20)`
+动量分析 - 找涨幅大且有资金流入的股票
+
+#### `volatility_analysis(top_n=20)`
+波动性分析 - 找波动大但资金流入的股票
+
+#### `contrarian_analysis(top_n=20)`
+反向分析 - 找跌幅大但有资金流入的股票（抄底机会）
+
+#### `distribution_analysis()`
+分布分析 - 分析资金流向的分布特征
+
+#### `get_hot_stocks(top_n=15)`
+获取热门股票 - 综合评分排行
+
+## 数据字段说明
+
+| 字段 | 说明 |
+|------|------|
+| 代码 | 股票代码 |
+| 名称 | 股票名称 |
+| 最新价 | 最新成交价 |
+| 涨跌幅 | 涨跌幅(%) |
+| 主力净流入 | 主力资金净流入(元) |
+| 主力净流入占比 | 主力资金净流入占比(%) |
+| 成交量 | 成交量 |
+
+## 使用场景
+
+### 场景1: 寻找强势股
+```python
+# 找净流入>1亿且涨幅>2%的股票
+tool.filter_by_criteria(min_inflow=1, min_increase=2)
+```
+
+### 场景2: 寻找抄底机会
+```python
+# 找跌幅大但有资金流入的股票
+analyzer.contrarian_analysis(top_n=20)
+```
+
+### 场景3: 板块轮动分析
+```python
+# 分析多个板块的资金流向
+analyzer.correlation_analysis(['电子', '医药', '金融', '房地产'])
+```
+
+### 场景4: 日内热点追踪
+```python
+# 获取当日热门股票
+analyzer.get_hot_stocks(top_n=20)
+```
+
+## 常见问题
+
+### Q: 数据更新频率是多少？
+A: 数据来自akshare库，实时更新，交易时间内每分钟更新一次。
+
+### Q: 如何查询历史数据？
+A: 在初始化时指定date参数，格式为'YYYYMMDD'。
+
+### Q: 如何处理网络错误？
+A: 工具已内置错误处理，会自动捕获异常并提示错误信息。
+
+### Q: 如何自定义筛选条件？
+A: 使用filter_by_criteria()方法，或直接操作self.spot_data DataFrame。
+
+## 注意事项
+
+1. **数据准确性**: 本工具数据来自akshare库，仅供参考，不作为投资建议
+2. **交易时间**: 工具在交易时间内数据最准确
+3. **网络连接**: 需要稳定的网络连接以获取实时数据
+4. **API限制**: akshare可能有请求频率限制，建议不要过于频繁调用
+
+## 示例脚本
+
+### 每日定时分析
+```python
+import schedule
+import time
+from quant_tool import QuantTool
+
+def daily_analysis():
+    tool = QuantTool()
+    tool.get_market_summary()
+    tool.get_top_inflow(10)
+    tool.get_top_outflow(10)
+
+# 每天9:30运行
+schedule.every().day.at("09:30").do(daily_analysis)
+
+while True:
+    schedule.run_pending()
+    time.sleep(60)
+```
+
+### 实时监控热点
+```python
+from advanced_analysis import AdvancedAnalysis
+
+analyzer = AdvancedAnalysis()
+
+# 获取热门股票
+hot_stocks = analyzer.get_hot_stocks(top_n=20)
+
+# 导出结果
+analyzer.export_to_csv(hot_stocks, 'hot_stocks.csv')
+```
+
+## 许可证
+
+MIT License
+
+## 贡献
+
+欢迎提交Issue和Pull Request！
+
+## 更新日志
+
+### v1.0 (2025-12-02)
+- ✨ 初始版本发布
+- 📊 核心功能完成
+- 🚀 高级分析模块上线
+

@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}申万行业分析 - 首页{% endblock %}
+
+{% block extra_head %}{% endblock %}
+
+{% block content %}
+
+<!-- 1) 先展示行业 Top10，保证首屏可见 -->
+<section class="mb-6" id="top10">
+    <h2 class="text-2xl font-bold mb-3 text-gray-900 dark:text-white">🏆 行业 Top10 汇总</h2>
+    {% if industries %}
+    <div class="overflow-x-auto drag-scroll cursor-grab select-none bg-white dark:bg-slate-800 rounded-xl shadow-sm">
+        <table class="w-full text-left">
+            <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+                <tr>
+                    <th class="px-6 py-2 text-sm font-semibold">排名</th>
+                    <th class="px-6 py-2 text-sm font-semibold">行业</th>
+                    <th class="px-6 py-2 text-sm font-semibold">成分数</th>
+                    <th class="px-6 py-2 text-sm font-semibold">净流入</th>
+                    <th class="px-6 py-2 text-sm font-semibold">平均涨幅</th>
+                    <th class="px-6 py-2 text-sm font-semibold">上涨占比</th>
+                    <th class="px-6 py-2 text-sm font-semibold">总成交额</th>
+                    <th class="px-6 py-2 text-sm font-semibold">热度评分</th>
+                    <th class="px-6 py-2 text-sm font-semibold">评级</th>
+                    <th class="px-6 py-2 text-sm font-semibold">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in industries %}
+                <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                    <td class="px-6 py-3 text-sm font-bold text-primary">{{ loop.index }}</td>
+                    <td class="px-6 py-3 text-sm font-semibold text-gray-900 dark:text-white">{{ row['行业'] }}</td>
+                    <td class="px-6 py-3 text-sm">{{ row['成分数'] }}</td>
+                    {% set inflow = row['净流入'] %}
+                    <td class="px-6 py-3 text-sm">
+                        <span class="font-semibold {% if '-' in inflow|string %}text-green-500{% else %}text-red-500{% endif %}">{{ inflow }}</span>
+                    </td>
+                    {% set avg = row['平均涨跌幅'] %}
+                    <td class="px-6 py-3 text-sm">
+                        <span class="font-semibold {{ '-' in avg|string and 'text-green-500' or 'text-red-500' }}">{{ avg }}</span>
+                    </td>
+                    <td class="px-6 py-3 text-sm">{{ row['上涨占比'] }}</td>
+                    <td class="px-6 py-3 text-sm">{{ row['总成交额'] }}</td>
+                    <td class="px-6 py-3 text-sm"><span class="font-bold text-blue-600 dark:text-blue-400">{{ row['热度评分'] }}</span></td>
+                    <td class="px-6 py-3 text-sm">
+                        {% set grade = row['评级'] %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {{ 'A' in grade and 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' or '' }}
+                            {{ 'B' in grade and 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' or '' }}
+                            {{ 'C' in grade and 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' or '' }}
+                            {{ 'D' in grade and 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' or '' }}
+                        ">{{ grade }}</span>
+                    </td>
+                    <td class="px-6 py-3 text-sm">
+                        <a href="/details/{{ row['行业'] }}" class="text-primary dark:text-blue-400 hover:underline font-medium">详情 →</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="rounded-xl p-4 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">
+        暂无行业 Top10 数据。数据源不稳定时将自动回退到数据库快照，请稍后刷新或启动 ETL 采集。
+    </div>
+    {% endif %}
+</section>
+
+<!-- 2) 快捷入口：紧跟其后，减少首屏占用 -->
+<section class="mb-4" id="quick-actions">
+  <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+    <a href="#hot-themes" class="block rounded-xl p-4 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition">
+      <div class="text-sm text-gray-500 dark:text-gray-400">重点</div>
+      <div class="mt-1 text-lg font-bold">🔥 热门题材</div>
+    </a>
+    <a href="#top10" class="block rounded-xl p-4 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition">
+      <div class="text-sm text-gray-500 dark:text-gray-400">重点</div>
+      <div class="mt-1 text-lg font-bold">🏆 行业Top10</div>
+    </a>
+    <a href="/mood" class="block rounded-xl p-4 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition">
+      <div class="text-sm text-gray-500 dark:text-gray-400">情绪</div>
+      <div class="mt-1 text-lg font-bold">🚀 连板情绪</div>
+    </a>
+    <a href="/potentials" class="block rounded-xl p-4 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition">
+      <div class="text-sm text-gray-500 dark:text-gray-400">挖掘</div>
+      <div class="mt-1 text-lg font-bold">🐲 待启动新龙</div>
+    </a>
+    <a href="/longhu-board" class="block rounded-xl p-4 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition">
+      <div class="text-sm text-gray-500 dark:text-gray-400">热点</div>
+      <div class="mt-1 text-lg font-bold">🏅 龙虎榜</div>
+    </a>
+    <a href="/top300" class="block rounded-xl p-4 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition">
+      <div class="text-sm text-gray-500 dark:text-gray-400">市场</div>
+      <div class="mt-1 text-lg font-bold">📊 市场Top300</div>
+    </a>
+    <a href="/holdings" class="block rounded-xl p-4 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition">
+      <div class="text-sm text-gray-500 dark:text-gray-400">账户</div>
+      <div class="mt-1 text-lg font-bold">⭐ 我的持仓</div>
+    </a>
+  </div>
+</section>
+
+<!-- 3) 热门题材 Top3：仅当有数据时展示；否则不占空间 -->
+{% if hot_themes and hot_themes|length > 0 %}
+<section class="mb-6" id="hot-themes">
+    <h2 class="text-2xl font-bold mb-3 text-gray-900 dark:text-white">🔥 热门题材 Top3</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {% for theme in hot_themes %}
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-5 border-l-4 border-primary hover:shadow-lg transition-shadow">
+            <div class="flex items-start justify-between mb-3">
+                <div>
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">{{ theme['题材'] }}</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">成分数：{{ theme['成分数'] }}</p>
+                </div>
+                <span class="text-2xl font-bold text-primary">{{ loop.index }}</span>
+            </div>
+            <div class="space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600 dark:text-gray-400">热度评分</span>
+                    <span class="text-lg font-bold text-primary">{{ theme['热度'] }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600 dark:text-gray-400">平均涨幅</span>
+                    {% set pct = theme['涨幅'] %}
+                    <span class="text-lg font-bold {{ '-' in pct|string and 'text-green-500' or 'text-red-500' }}">{{ ('%' in (pct|string)) and pct or (pct ~ '%') }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600 dark:text-gray-400">净流入</span>
+                    <span class="text-lg font-bold text-blue-500">{{ theme['净流入'] }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600 dark:text-gray-400">涨停率</span>
+                    <span class="text-lg font-bold">{{ theme['涨停率'] }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- 4) 行业龙头榜 -->
+<section class="mb-6" id="leaders">
+    <h2 class="text-2xl font-bold mb-3 text-gray-900 dark:text-white">🥇 行业龙头榜</h2>
+    {% if leaders %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for row in leaders %}
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-5 border-t-4 border-primary hover:shadow-lg transition-shadow">
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-3">{{ row['行业'] }}</h3>
+            <div class="space-y-3">
+                <div class="bg-gray-50 dark:bg-slate-700 rounded-lg p-4">
+                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">💰 净流入龙头</p>
+                    <p class="text-lg font-bold text-gray-900 dark:text-white">{{ row['龙头-流入'] }}</p>
+                </div>
+                <div class="bg-gray-50 dark:bg-slate-700 rounded-lg p-4">
+                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">📈 涨幅龙头</p>
+                    <p class="text-lg font-bold text-gray-900 dark:text-white">{{ row['龙头-涨幅'] }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="rounded-xl p-4 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">
+        暂无龙头榜数据。
+    </div>
+    {% endif %}
+</section>
+
+<!-- 5) 市场概览卡片 -->
+<section class="mb-6" id="overview">
+    <h2 class="text-2xl font-bold mb-3 text-gray-900 dark:text-white">市场概览</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-3xl font-bold text-primary dark:text-blue-400">{{ meta.industry_count }}</div>
+                    <div class="text-gray-600 dark:text-gray-400 text-sm mt-2">行业总数</div>
+                </div>
+                <div class="text-4xl opacity-20">📊</div>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-3xl font-bold text-primary dark:text-blue-400">{{ meta.cons_count }}</div>
+                    <div class="text-gray-600 dark:text-gray-400 text-sm mt-2">成分股总数</div>
+                </div>
+                <div class="text-4xl opacity-20">📈</div>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-lg font-bold text-primary dark:text-blue-400">
+                        {% if meta.source and '样本' in meta.source %}
+                            样本数据
+                        {% elif meta.source and '数据库' in meta.source %}
+                            数据库
+                        {% elif meta.source %}
+                            {{ meta.source|upper }}
+                        {% else %}
+                            未知
+                        {% endif %}
+                    </div>
+                    <div class="text-gray-600 dark:text-gray-400 text-sm mt-2">数据来源</div>
+                </div>
+                <div class="text-4xl opacity-20">🔗</div>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-sm font-bold text-primary dark:text-blue-400">{{ timestamp }}</div>
+                    <div class="text-gray-600 dark:text-gray-400 text-sm mt-2">最后更新</div>
+                </div>
+                <div class="text-4xl opacity-20">⏰</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6) 新闻/自选（靠后） -->
+<section class="mb-6" id="head-news-watchlist">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white">📰 热点新闻</h2>
+                <a href="/reports" class="text-sm text-primary dark:text-blue-400 hover:underline">更多日报 →</a>
+            </div>
+            <div class="text-gray-500 text-sm">暂无新闻，请稍后或运行新闻调度。</div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white">⭐ 我的自选</h2>
+                <div class="text-xs text-gray-500">配置 AQ_WATCHLIST=600000,000858</div>
+            </div>
+            <div class="text-gray-500 text-sm">未配置自选或暂无数据。设置 AQ_WATCHLIST 后重启，或在 /tags 页面检索。</div>
+        </div>
+    </div>
+</section>
+
+<!-- 7) 数据诊断（底部） -->
+<section class="mb-6" id="diagnosis">
+    {% if meta.source and '样本' in meta.source %}
+    <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-xl p-5 mb-4">
+        <h3 class="font-bold text-yellow-800 dark:text-yellow-200 mb-2">⚠️ 数据提示：当前为样本数据</h3>
+        <p class="text-sm text-yellow-700 dark:text-yellow-300">当前显示的是内置样本数据，仅供演示参考。要获取实时数据，请：</p>
+        <ul class="list-decimal list-inside text-sm text-yellow-700 dark:text-yellow-300 mt-2 space-y-1">
+            <li>确保 <strong>MySQL</strong> 数据库已启动</li>
+            <li>运行<strong>数据采集</strong>脚本以获取最新数据</li>
+            <li>刷新页面查看实时数据</li>
+        </ul>
+    </div>
+    {% endif %}
+    {% if meta.errors %}
+    <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-xl p-5">
+        <h3 class="font-bold text-yellow-800 dark:text-yellow-200 mb-2">⚠️ 数据诊断信息</h3>
+        <ul class="space-y-1">
+            {% for error in meta.errors %}
+            <li class="text-sm text-yellow-700 dark:text-yellow-300">• {{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function(){});
+</script>
+{% endblock %}

@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block title %}龙虎榜详情 - 申万行业分析{% endblock %}
+
+{% block extra_head %}
+<style>
+    .seat-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    .seat-badge.jigou {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+    .seat-badge.youzi {
+        background-color: #fecaca;
+        color: #991b1b;
+    }
+    .seat-badge.ziyying {
+        background-color: #d1d5db;
+        color: #374151;
+    }
+    .seat-badge.other {
+        background-color: #f3f4f6;
+        color: #6b7280;
+    }
+    .direction-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        margin-right: 0.5rem;
+    }
+    .direction-badge.buy {
+        background-color: #dcfce7;
+        color: #166534;
+    }
+    .direction-badge.sell {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+    .direction-badge.balanced {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- 页面标题 -->
+<div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">🏆 龙虎榜详情</h1>
+    <p class="text-gray-600 dark:text-gray-400">
+        日期：<span class="font-semibold">{{ date }}</span>
+        {% if meta.source %}
+        | 数据源：<span class="font-semibold">{{ meta.source }}</span>
+        {% endif %}
+    </p>
+</div>
+
+<!-- 日期选择器 -->
+<div class="mb-6 bg-white dark:bg-slate-800 rounded-xl shadow-sm p-4">
+    <form method="get" class="flex gap-2 items-end">
+        <div class="flex-1">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">选择日期</label>
+            <input type="date" name="date" value="{{ date }}" class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white">
+        </div>
+        <button type="submit" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition font-medium">查询</button>
+    </form>
+</div>
+
+<!-- 统计摘要 -->
+{% if summary %}
+<section class="mb-6">
+    <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">📊 统计摘要</h2>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-4">
+            <div class="text-gray-600 dark:text-gray-400 text-sm">龙虎榜股票数</div>
+            <div class="text-3xl font-bold text-primary mt-2">{{ summary.get('total_stocks', 0) }}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-4">
+            <div class="text-gray-600 dark:text-gray-400 text-sm">买入主导</div>
+            <div class="text-3xl font-bold text-green-500 mt-2">{{ summary.get('buy_dominant_count', 0) }}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-4">
+            <div class="text-gray-600 dark:text-gray-400 text-sm">卖出主导</div>
+            <div class="text-3xl font-bold text-red-500 mt-2">{{ summary.get('sell_dominant_count', 0) }}</div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-4">
+            <div class="text-gray-600 dark:text-gray-400 text-sm">平均换手率</div>
+            <div class="text-3xl font-bold text-blue-500 mt-2">{{ summary.get('avg_turnover', '-') }}</div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 方向分析 -->
+{% if direction_analysis %}
+<section class="mb-6">
+    <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">📈 买卖方向分析</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- 买入主导 -->
+        {% if direction_analysis.get('buy_dominant') %}
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-5 border-l-4 border-green-500">
+            <h3 class="text-lg font-bold text-green-600 dark:text-green-400 mb-3">💚 买入主导 ({{ direction_analysis['buy_dominant']|length }})</h3>
+            <div class="space-y-2 max-h-64 overflow-y-auto">
+                {% for item in direction_analysis['buy_dominant'] %}
+                <div class="direction-badge buy">{{ item }}</div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- 卖出主导 -->
+        {% if direction_analysis.get('sell_dominant') %}
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-5 border-l-4 border-red-500">
+            <h3 class="text-lg font-bold text-red-600 dark:text-red-400 mb-3">💔 卖出主导 ({{ direction_analysis['sell_dominant']|length }})</h3>
+            <div class="space-y-2 max-h-64 overflow-y-auto">
+                {% for item in direction_analysis['sell_dominant'] %}
+                <div class="direction-badge sell">{{ item }}</div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- 平衡 -->
+        {% if direction_analysis.get('balanced') %}
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-5 border-l-4 border-yellow-500">
+            <h3 class="text-lg font-bold text-yellow-600 dark:text-yellow-400 mb-3">⚖️ 买卖平衡 ({{ direction_analysis['balanced']|length }})</h3>
+            <div class="space-y-2 max-h-64 overflow-y-auto">
+                {% for item in direction_analysis['balanced'] %}
+                <div class="direction-badge balanced">{{ item }}</div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+<!-- 龙虎榜股票汇总 -->
+<section class="mb-6">
+    <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">📊 龙虎榜股票汇总</h2>
+    {% if longhu_data %}
+    <div class="overflow-x-auto drag-scroll cursor-grab select-none bg-white dark:bg-slate-800 rounded-xl shadow-sm">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600 sticky top-0">
+                <tr>
+                    <th class="px-4 py-3 font-semibold">排名</th>
+                    <th class="px-4 py-3 font-semibold">代码</th>
+                    <th class="px-4 py-3 font-semibold">名称</th>
+                    <th class="px-4 py-3 font-semibold">上榜原因</th>
+                    <th class="px-4 py-3 font-semibold">行业</th>
+                    <th class="px-4 py-3 font-semibold">涨跌幅</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in longhu_data %}
+                <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                    <td class="px-4 py-3 font-bold text-primary">{{ (paging.page - 1) * paging.page_size + loop.index }}</td>
+                    <td class="px-4 py-3 font-semibold text-gray-900 dark:text-white">{{ row.get('代码', '-') }}</td>
+                    <td class="px-4 py-3 font-semibold text-gray-900 dark:text-white">{{ row.get('名称', '-') }}</td>
+                    <td class="px-4 py-3 text-gray-700 dark:text-gray-300 max-w-xs">
+                        <span class="inline-block bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded text-xs">
+                            {{ row.get('上榜原因', '-') }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-gray-700 dark:text-gray-300">{{ row.get('行业', '-') }}</td>
+                    <td class="px-4 py-3">
+                        {% set pct = row.get('涨跌幅', 0) %}
+                        <span class="font-semibold {% if '-' in (pct|string) %}text-green-500{% else %}text-red-500{% endif %}">
+                            {{ pct }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- 分页 -->
+    {% if paging.pages > 1 %}
+    <div class="mt-4 flex items-center justify-between">
+        <div class="text-sm text-gray-600 dark:text-gray-400">
+            共 <span class="font-semibold">{{ paging.total }}</span> 条记录，
+            第 <span class="font-semibold">{{ paging.page }}</span> / <span class="font-semibold">{{ paging.pages }}</span> 页
+        </div>
+        <div class="flex gap-2">
+            {% if paging.page > 1 %}
+            <a href="?date={{ date }}&page=1&page_size={{ paging.page_size }}" class="px-3 py-2 bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-white rounded hover:bg-gray-300 dark:hover:bg-slate-600 transition">首页</a>
+            <a href="?date={{ date }}&page={{ paging.page - 1 }}&page_size={{ paging.page_size }}" class="px-3 py-2 bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-white rounded hover:bg-gray-300 dark:hover:bg-slate-600 transition">上一页</a>
+            {% endif %}
+            
+            {% for p in range(max(1, paging.page - 2), min(paging.pages + 1, paging.page + 3)) %}
+            <a href="?date={{ date }}&page={{ p }}&page_size={{ paging.page_size }}" 
+               class="px-3 py-2 rounded transition {% if p == paging.page %}bg-primary text-white{% else %}bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-white hover:bg-gray-300 dark:hover:bg-slate-600{% endif %}">
+                {{ p }}
+            </a>
+            {% endfor %}
+            
+            {% if paging.page < paging.pages %}
+            <a href="?date={{ date }}&page={{ paging.page + 1 }}&page_size={{ paging.page_size }}" class="px-3 py-2 bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-white rounded hover:bg-gray-300 dark:hover:bg-slate-600 transition">下一页</a>
+            <a href="?date={{ date }}&page={{ paging.pages }}&page_size={{ paging.page_size }}" class="px-3 py-2 bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-white rounded hover:bg-gray-300 dark:hover:bg-slate-600 transition">末页</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-center text-gray-500">
+        <p class="text-lg">暂无龙虎榜数据</p>
+        <p class="text-sm mt-2">请检查日期是否正确，或稍后重试</p>
+    </div>
+    {% endif %}
+    
+    <!-- 分页 -->
+    {% if paging.pages > 1 %}
+    <div class="mt-4 flex items-center justify-between">
+        <div class="text-sm text-gray-600 dark:text-gray-400">
+            共 <span class="font-semibold">{{ paging.total }}</span> 条记录，
+            第 <span class="font-semibold">{{ paging.page }}</span> / <span class="font-semibold">{{ paging.pages }}</span> 页
+        </div>
+        <div class="flex gap-2">
+            {% if paging.page > 1 %}
+            <a href="?date={{ date }}&page=1&page_size={{ paging.page_size }}" class="px-3 py-2 bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-white rounded hover:bg-gray-300 dark:hover:bg-slate-600 transition">首页</a>
+            <a href="?date={{ date }}&page={{ paging.page - 1 }}&page_size={{ paging.page_size }}" class="px-3 py-2 bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-white rounded hover:bg-gray-300 dark:hover:bg-slate-600 transition">上一页</a>
+            {% endif %}
+            
+            {% for p in range(max(1, paging.page - 2), min(paging.pages + 1, paging.page + 3)) %}
+            <a href="?date={{ date }}&page={{ p }}&page_size={{ paging.page_size }}" 
+               class="px-3 py-2 rounded transition {% if p == paging.page %}bg-primary text-white{% else %}bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-white hover:bg-gray-300 dark:hover:bg-slate-600{% endif %}">
+                {{ p }}
+            </a>
+            {% endfor %}
+            
+            {% if paging.page < paging.pages %}
+            <a href="?date={{ date }}&page={{ paging.page + 1 }}&page_size={{ paging.page_size }}" class="px-3 py-2 bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-white rounded hover:bg-gray-300 dark:hover:bg-slate-600 transition">下一页</a>
+            <a href="?date={{ date }}&page={{ paging.pages }}&page_size={{ paging.page_size }}" class="px-3 py-2 bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-white rounded hover:bg-gray-300 dark:hover:bg-slate-600 transition">末页</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- 席位详细信息 -->
+{% if seats_data %}
+<section class="mb-6">
+    <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">🏢 席位详细信息</h2>
+    <div class="overflow-x-auto drag-scroll cursor-grab select-none bg-white dark:bg-slate-800 rounded-xl shadow-sm">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600 sticky top-0">
+                <tr>
+                    <th class="px-4 py-3 font-semibold">股票代码</th>
+                    <th class="px-4 py-3 font-semibold">股票名称</th>
+                    <th class="px-4 py-3 font-semibold">席位名称</th>
+                    <th class="px-4 py-3 font-semibold">席位类型</th>
+                    <th class="px-4 py-3 font-semibold">方向</th>
+                    <th class="px-4 py-3 font-semibold">金额</th>
+                    <th class="px-4 py-3 font-semibold">上榜原因</th>
+                    <th class="px-4 py-3 font-semibold">行业</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for seat in seats_data[:100] %}
+                <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                    <td class="px-4 py-3 font-semibold text-gray-900 dark:text-white">{{ seat.get('代码', '-') }}</td>
+                    <td class="px-4 py-3 font-semibold text-gray-900 dark:text-white">{{ seat.get('名称', '-') }}</td>
+                    <td class="px-4 py-3 text-gray-700 dark:text-gray-300 max-w-xs break-words">{{ seat.get('席位', '-') }}</td>
+                    <td class="px-4 py-3">
+                        <span class="seat-badge {% if '机构' in (seat.get('席位类型', '')|string) %}jigou{% elif '游资' in (seat.get('席位类型', '')|string) %}youzi{% elif '自营' in (seat.get('席位类型', '')|string) %}ziyying{% else %}other{% endif %}">
+                            {{ seat.get('席位类型', '其他') }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">
+                        {% if seat.get('方向') == '买入' %}
+                        <span class="inline-block px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-semibold">买入</span>
+                        {% else %}
+                        <span class="inline-block px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded text-xs font-semibold">卖出</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 font-semibold text-gray-900 dark:text-white">{{ seat.get('金额', '-') }}</td>
+                    <td class="px-4 py-3 text-gray-700 dark:text-gray-300 text-xs">{{ seat.get('上榜原因', '-') }}</td>
+                    <td class="px-4 py-3 text-gray-700 dark:text-gray-300">{{ seat.get('行业', '-') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if seats_data|length > 100 %}
+    <div class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+        显示前100条席位信息，共 {{ seats_data|length }} 条
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+<!-- 席位统计分析 -->
+{% if seat_stats %}
+<section class="mb-6">
+    <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">📊 席位统计分析</h2>
+    
+    <!-- 按席位类型统计 -->
+    {% if seat_stats.by_type %}
+    <div class="mb-6">
+        <h3 class="text-lg font-semibold mb-3 text-gray-900 dark:text-white">按席位类型统计</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {% for seat_type, stats in seat_stats.by_type.items() %}
+            <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-4 border-l-4 {% if '机构' in seat_type %}border-blue-500{% elif '游资' in seat_type %}border-red-500{% elif '自营' in seat_type %}border-gray-500{% else %}border-gray-400{% endif %}">
+                <h4 class="font-semibold text-gray-900 dark:text-white mb-3">{{ seat_type }}</h4>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600 dark:text-gray-400">席位数</span>
+                        <span class="font-semibold text-gray-900 dark:text-white">{{ stats.count }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600 dark:text-gray-400">总买入</span>
+                        <span class="font-semibold text-green-600 dark:text-green-400">{{ stats.total_buy }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600 dark:text-gray-400">总卖出</span>
+                        <span class="font-semibold text-red-600 dark:text-red-400">{{ stats.total_sell }}</span>
+                    </div>
+                    <div class="flex justify-between pt-2 border-t border-gray-200 dark:border-slate-700">
+                        <span class="text-gray-600 dark:text-gray-400">净买入</span>
+                        <span class="font-bold {% if stats.net > 0 %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">{{ stats.net }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Top席位 -->
+    {% if seat_stats.top_seats %}
+    <div>
+        <h3 class="text-lg font-semibold mb-3 text-gray-900 dark:text-white">Top 席位（按净买入排序）</h3>
+        <div class="overflow-x-auto drag-scroll cursor-grab select-none bg-white dark:bg-slate-800 rounded-xl shadow-sm">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold">排名</th>
+                        <th class="px-4 py-3 font-semibold">席位名称</th>
+                        <th class="px-4 py-3 font-semibold">席位类型</th>
+                        <th class="px-4 py-3 font-semibold">买入金额</th>
+                        <th class="px-4 py-3 font-semibold">卖出金额</th>
+                        <th class="px-4 py-3 font-semibold">净买入</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for seat in seat_stats.top_seats %}
+                    <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                        <td class="px-4 py-3 font-bold text-primary">{{ loop.index }}</td>
+                        <td class="px-4 py-3 text-gray-700 dark:text-gray-300 max-w-xs break-words">{{ seat.席位 }}</td>
+                        <td class="px-4 py-3">
+                            <span class="seat-badge {% if '机构' in seat.类型 %}jigou{% elif '游资' in seat.类型 %}youzi{% elif '自营' in seat.类型 %}ziyying{% else %}other{% endif %}">
+                                {{ seat.类型 }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 font-semibold text-green-600 dark:text-green-400">{{ seat.买入 }}</td>
+                        <td class="px-4 py-3 font-semibold text-red-600 dark:text-red-400">{{ seat.卖出 }}</td>
+                        <td class="px-4 py-3 font-bold {% if seat.净买入 > 0 %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">{{ seat.净买入 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+<!-- 数据诊断 -->
+{% if meta.errors %}
+<section class="mb-6">
+    <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-xl p-5">
+        <h3 class="font-bold text-yellow-800 dark:text-yellow-200 mb-2">⚠️ 数据诊断信息</h3>
+        <ul class="space-y-1">
+            {% for error in meta.errors %}
+            <li class="text-sm text-yellow-700 dark:text-yellow-300">• {{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}
+
+<!-- 返回按钮 -->
+<div class="mb-6">
+    <a href="/" class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-slate-700 text-gray-900 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-slate-600 transition">
+        ← 返回首页
+    </a>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function(){
+        // 可以添加交互功能
+    });
+</script>
+{% endblock %}
+

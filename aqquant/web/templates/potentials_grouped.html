@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}异常行为预警{% endblock %}
+
+{% block extra_head %}
+<meta http-equiv="refresh" content="120">
+{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex items-center justify-between">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">⚠️ 异常行为预警（A模式｜非买点）</h1>
+    <p class="text-gray-600 dark:text-gray-400 mt-1">
+      硬过滤：价格≥5元 | 非ST | 涨幅-2%~+3% | 振幅≤5% | 排除炸板 | Top 40 | 更新：{{ timestamp }}
+      <span class="ml-2 text-xs text-gray-500">快照: {{ meta.spot_rows|default('-') }} | 过滤后: {{ meta.filtered_count|default('-') }}</span>
+    </p>
+    <p class="text-xs text-red-600 font-semibold mt-1">
+      ⚠️ A模式：宁可早一点、噪音多一点，也要在市场说话之前发现异常。异常≠买点，仅供观察！
+    </p>
+  </div>
+  <a href="/potentials?group=0" class="text-primary hover:underline">查看列表视图 →</a>
+</div>
+
+{% for grp in groups %}
+  <details class="mb-4 bg-white dark:bg-slate-800 rounded-xl shadow border border-gray-100 dark:border-slate-700" {{ 'open' if loop.first }}>
+    <summary class="cursor-pointer select-none px-4 py-3 text-lg font-semibold">
+      {{ grp.industry }} <span class="text-sm text-gray-500">({{ grp.count }} 只)</span>
+    </summary>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+          <tr>
+            <th class="px-4 py-3 font-semibold">代码</th>
+            <th class="px-4 py-3 font-semibold">名称</th>
+            <th class="px-4 py-3 font-semibold">价格</th>
+            <th class="px-4 py-3 font-semibold">涨幅</th>
+            <th class="px-4 py-3 font-semibold">异常分</th>
+            <th class="px-4 py-3 font-semibold">特征标签</th>
+            <th class="px-4 py-3 font-semibold">资金突变</th>
+            <th class="px-4 py-3 font-semibold">相对强度</th>
+            <th class="px-4 py-3 font-semibold">主力净流入</th>
+            <!-- 新增列 -->
+            <th class="px-4 py-3 font-semibold">入池天</th>
+            <th class="px-4 py-3 font-semibold">T+5超额</th>
+            <th class="px-4 py-3 font-semibold">T+10超额</th>
+            <th class="px-4 py-3 font-semibold">启动信号</th>
+            <th class="px-4 py-3 font-semibold">剔除信号</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for row in grp.stocks %}
+          {% set alert = row['alert_level']|default('normal') %}
+          {% set is_high = (alert == 'high') %}
+          {% set is_medium = (alert == 'medium') %}
+          <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors
+                     {% if is_high %}bg-red-50 dark:bg-red-900/10{% elif is_medium %}bg-yellow-50 dark:bg-yellow-900/10{% endif %}">
+            <td class="px-4 py-2 font-mono text-gray-600 dark:text-gray-400">{{ row['代码'] }}</td>
+            <td class="px-4 py-2">
+              {{ row['名称'] }}
+              {% if row.get('is_limit_up') %}
+                <span class="ml-1 px-1.5 py-0.5 text-xs bg-red-500 text-white rounded">涨停</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-2 font-semibold">{{ row['最新价']|default('-') }}</td>
+            <td class="px-4 py-2 {% if row['涨跌幅']|default(0)|float > 5 %}text-red-600 font-bold{% elif row['涨跌幅']|default(0)|float > 0 %}text-red-500{% else %}text-green-500{% endif %}">
+              {{ row['涨跌幅']|default('-') }}
+            </td>
+            <td class="px-4 py-2 font-bold {% if is_high %}text-red-600{% elif is_medium %}text-orange-600{% else %}text-blue-600{% endif %}">
+              {{ row['score']|default(0)|round(0) }}
+            </td>
+            <td class="px-4 py-2 text-xs">{{ row['tags']|default('-') }}</td>
+            <td class="px-4 py-2 {% if row['fund_jump']|default(0)|float > 0.8 %}text-red-600 font-bold{% elif row['fund_jump']|default(0)|float > 0.6 %}text-orange-600 font-semibold{% endif %}">
+              {{ row['fund_jump']|default(0)|round(2) }}
+            </td>
+            <td class="px-4 py-2 {% if row['rs_price']|default(0)|float > 0.8 %}text-red-600 font-bold{% elif row['rs_price']|default(0)|float > 0.6 %}text-orange-600 font-semibold{% endif %}">
+              {{ row['rs_price']|default(0)|round(2) }}
+            </td>
+            <td class="px-4 py-2">{{ row['主力净流入']|default('-') }}</td>
+            <!-- 新增数据列 -->
+            <td class="px-4 py-2 text-center">{{ row['days_in_pool']|default('-') }}</td>
+            <td class="px-4 py-2 {% if row['excess5']|default(0)|float > 0 %}text-red-600{% elif row['excess5'] is not none %}text-green-600{% endif %}">
+              {{ (row['excess5'] is not undefined and row['excess5'] is not none) and (row['excess5']|float|round(2)) or '-' }}
+            </td>
+            <td class="px-4 py-2 {% if row['excess10']|default(0)|float > 0 %}text-red-600{% elif row['excess10'] is not none %}text-green-600{% endif %}">
+              {{ (row['excess10'] is not undefined and row['excess10'] is not none) and (row['excess10']|float|round(2)) or '-' }}
+            </td>
+            <td class="px-4 py-2 text-center">
+              {% if row.get('start_signal') %}
+                <span class="px-1.5 py-0.5 text-xs bg-green-600 text-white rounded">触发</span>
+                {% if row.get('start_reason') %}
+                  <div class="text-[10px] text-gray-500 mt-0.5">{{ row.get('start_reason') }}</div>
+                {% endif %}
+              {% else %}-{% endif %}
+            </td>
+            <td class="px-4 py-2 text-center">
+              {% if row.get('out_signal') %}
+                <span class="px-1.5 py-0.5 text-xs bg-gray-700 text-white rounded">剔除</span>
+                {% if row.get('out_reason') %}
+                  <div class="text-[10px] text-gray-500 mt-0.5">{{ row.get('out_reason') }}</div>
+                {% endif %}
+              {% else %}-{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+{% endfor %}
+
+{% endblock %}

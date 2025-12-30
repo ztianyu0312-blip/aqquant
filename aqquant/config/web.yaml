@@ -1,0 +1,44 @@
+# AQQuant Web 默认配置（可复制到 ~/.aqquant/web.yaml 并按需修改）
+# 注意：不要在仓库配置文件中保存任何私密密钥。
+
+web:
+  cache_ttl: 60           # 页面/接口默认TTL（秒）
+  prefer_db: false        # 是否优先读取数据库快照
+
+mood:
+  candidates:
+    min_score: 60         # 短线候选集合的最低综合评分
+    limit: 50             # 返回数量
+    turnover_min: 5.0     # 换手率下限（%）
+    turnover_max: 20.0    # 换手率上限（%）
+    float_mv_min: 3000000000    # 流通市值下限（30e8）
+    float_mv_max: 20000000000   # 流通市值上限（200e8）
+  ui:
+    board_group_rows: 50       # “2板及以上”每组最多展示条数（其余看‘涨停池’）
+    promo_group_items: 80      # 晋级题材/行业每组最多展示条数
+
+promotion:
+  days_default: 2
+  max_top_rows: 100
+
+ai:
+  explainer_provider: dashscope   # dashscope|openai|doubao|""（空=按Key自动选择）
+  model: qwen-plus
+  timeout_sec: 6
+  keys:
+    dashscope: ""    # 建议使用环境变量 DASHSCOPE_API_KEY，而不是写入文件
+    openai: ""       # 建议使用环境变量 OPENAI_API_KEY
+    doubao: ""       # 建议使用环境变量 DOUBAO_API_KEY
+
+potentials:               # 待启动新龙挖掘配置
+  limit: 100
+  strict:                 # 严格模式
+    change_min: -3.0
+    change_max: 5.0
+    amount_min: 150000000 # 1.5亿
+    float_mv_min: 3000000000
+    float_mv_max: 50000000000
+  relaxed:                # 降级模式（严格模式无结果时启用）
+    change_min: -5.0
+    change_max: 8.0
+    amount_min: 100000000 # 1亿

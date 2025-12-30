@@ -1,0 +1,4 @@
+"""
+AQQuant Industry Analysis Tests
+"""
+

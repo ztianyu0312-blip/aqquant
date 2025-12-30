@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        // 提前应用本地偏好，避免页面刚加载时的错位闪动（FOUC）
+        try {
+            var sw = localStorage.getItem('sidebarWidth') || '15rem';
+            document.documentElement.style.setProperty('--sidebar-width', sw);
+            if (localStorage.getItem('sidebarCollapsed') === 'true') {
+                document.documentElement.classList.add('sidebar-collapsed');
+            }
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.documentElement.classList.add('dark');
+            }
+        } catch(e) {}
+    </script>
+    <title>{% block title %}申万行业分析{% endblock %}</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        success: '#10b981',
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                        slatebg: '#0b1220'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.0/dist/echarts.min.js"></script>
+
+    <!-- Markdown renderer (for AI reports) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        html, body { margin: 0; padding: 0; }
+        [x-cloak] { display: none !important; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        .dark ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        * { transition: color .2s, background-color .2s, border-color .2s; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .dark .gradient-bg { background: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%); }
+        :root { --sidebar-width-safe: clamp(12rem, var(--sidebar-width, 15rem), 28rem); --sidebar-gap: 0rem; --content-x: 0.5rem; --content-x-right: 1rem; }
+    </style>
+
+    <style>
+        /* 布局：移动端单列，桌面端使用 Flex 并去掉多余外边距 */
+        #layout { display: block; }
+        @media (min-width: 768px) {
+            #layout { display: flex; }
+            #main { margin-left: 0; padding-left: 0; padding-right: var(--content-x-right, 1rem); flex: 1 1 auto; }
+            .sidebar-collapsed #main { margin-left: 0 !important; }
+            .sidebar-collapsed #sidebar { width: 0 !important; min-width: 0 !important; transform: translateX(-100%); }
+        }
+    </style>
+
+    <script>
+        // 万一 Alpine CDN 加载失败，确保不被 x-cloak 永久隐藏
+        document.addEventListener('DOMContentLoaded', function() {
+            var el = document.querySelector('[x-cloak]');
+            if (el) el.removeAttribute('x-cloak');
+        });
+    </script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-gray-100" x-data="app()" x-init="init()" x-cloak>
+
+    <!-- 顶部导航（保留大标签） -->
+    <nav class="fixed top-0 left-0 right-0 z-40 bg-white/80 dark:bg-slate-800/70 backdrop-blur border-b border-gray-200 dark:border-slate-700">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="h-12 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <button class="md:hidden p-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = !sidebarOpen" aria-label="菜单">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <div class="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">📊</span>
+                    </div>
+                    <a href="/" class="text-lg md:text-xl font-bold">申万行业分析</a>
+                </div>
+                <div class="hidden md:flex items-center gap-4">
+                    <a href="/" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">首页</a>
+                    <a href="#overview" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">概览</a>
+                    <a href="#hot-themes" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">热门题材</a>
+                    <a href="#top10" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">行业Top10</a>
+                    <a href="/top300" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">Top300</a>
+                    <a href="/mood" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">连板情绪</a>
+                    <a href="/potentials" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">待启动新龙</a>
+                    <a href="/holdings" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">我的持仓</a>
+                    <a href="#leaders" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">龙头榜</a>
+                    <a href="/reports" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">日报</a>
+                    <a href="/replay-report" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">复盘日报</a>
+                    <a href="/health" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">健康</a>
+                    <a href="http://localhost:8080/docs" target="_blank" rel="noopener" class="text-sm md:text-base text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-blue-400">API</a>
+                </div>
+                <div class="hidden">
+                    <button class="hidden md:inline-flex p-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="toggleSidebarCollapse()" title="收起/展开侧边栏">
+                        <svg x-show="!sidebarCollapsed" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 12L6 6"/></svg>
+                        <svg x-show="sidebarCollapsed" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 12L18 18"/></svg>
+                    </button>
+                    <button @click="refresh()" :disabled="loading" class="p-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700 disabled:opacity-50" title="刷新">
+                        <svg class="w-5 h-5" :class="{ 'animate-spin': loading }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </button>
+                    <button @click="toggleDark()" class="p-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" title="切换深色模式">
+                        <template x-if="!darkMode">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                        </template>
+                        <template x-if="darkMode">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path></svg>
+                        </template>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 页面布局：左侧侧边栏 + 右侧主内容 -->
+    <div id="layout" class="relative" style="gap: 0 !important;">
+        <!-- 侧边栏背景遮罩（移动端） -->
+        <div class="fixed inset-0 z-20 bg-black/50 md:hidden" :class="{ 'hidden': !sidebarOpen }" @click="sidebarOpen = false"></div>
+        
+        <!-- 侧边栏 -->
+        <aside id="sidebar" class="hidden md:block md:sticky md:top-12 md:self-start md:h-[calc(100vh-3rem)] border-r border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 overflow-y-auto transition-transform" :class="{ 'block': sidebarOpen }" style="width: var(--sidebar-width-safe, 15rem); min-width: 12rem; max-width: 28rem; flex-shrink: 0; margin-right: 0 !important;">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-white">导航菜单</h3>
+                <button @click="sidebarOpen = false" class="md:hidden p-1 rounded hover:bg-gray-100 dark:hover:bg-slate-700" aria-label="关闭菜单">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <!-- 拖拽调宽手柄（桌面端） -->
+            <div id="sidebar-resize" class="hidden md:block absolute top-0 right-0 h-full w-1.5 cursor-col-resize opacity-0 hover:opacity-100" style="background: transparent;"></div>
+            <nav class="space-y-1 text-sm">
+                <a href="/" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = false">🏠 首页</a>
+                <div class="mt-4 text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">应用标签</div>
+                <a href="#overview" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = false">市场概览</a>
+                <a href="#hot-themes" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = false">热门题材</a>
+                <a href="#top10" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = false">行业 Top10</a>
+                <a href="/tags" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = false">标签检索</a>
+                <a href="#leaders" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = false">行业龙头榜</a>
+                <a href="/top300" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = false">市场Top300</a>
+                <a href="/holdings" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = false">我的持仓</a>
+                <a href="#diagnosis" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = false">数据诊断</a>
+                <div class="mt-4 text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">系统</div>
+                <a href="/reports" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = false">日报中心</a>
+                <a href="/health" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = false">健康检查</a>
+                <a href="http://localhost:8080/docs" target="_blank" rel="noopener" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-slate-700" @click="sidebarOpen = false">API 文档</a>
+            </nav>
+            <div class="mt-6 text-xs text-gray-500 dark:text-gray-400">最后更新</div>
+            <div class="text-sm" x-text="lastUpdate"></div>
+        </aside>
+
+        <!-- 主体内容 -->
+        <main id="main" class="mt-12 px-2 sm:px-4 lg:px-6 py-3" style="margin-left: 0 !important;">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-white dark:bg-slate-800 border-t border-gray-200 dark:border-slate-700 mt-8">
+        <div class="px-4 sm:px-6 lg:px-8 py-6 text-center text-gray-600 dark:text-gray-400 text-sm">
+            <p>&copy; 2025 申万行业分析</p>
+        </div>
+    </footer>
+
+    <!-- Alpine.js 应用脚本 -->
+    <script>
+        function app() {
+            return {
+                loading: false,
+                darkMode: localStorage.getItem('darkMode') === 'true',
+                sidebarOpen: false,
+                sidebarCollapsed: localStorage.getItem('sidebarCollapsed') === 'true',
+                sidebarWidth: '15rem',
+                isDesktop: window.innerWidth >= 768,
+                lastUpdate: new Date().toLocaleString('zh-CN'),
+                init() {
+                    if (this.darkMode) document.documentElement.classList.add('dark');
+                    this.sidebarWidth = localStorage.getItem('sidebarWidth') || '15rem';
+                    document.documentElement.style.setProperty('--sidebar-width', this.sidebarWidth);
+                    this.initDrag();
+                    this.initSidebarResize();
+                },
+                initSidebarResize() {
+                    const sidebar = document.getElementById('sidebar');
+                    const handle = document.getElementById('sidebar-resize');
+                    if (!sidebar || !handle) return;
+                    let dragging = false;
+                    let startX = 0;
+                    let startWidth = 0;
+                    const minW = 12 * 16; // 12rem
+                    const maxW = 28 * 16; // 28rem
+                    const onMouseMove = (e) => {
+                        if (!dragging) return;
+                        const dx = e.clientX - startX;
+                        let w = Math.min(maxW, Math.max(minW, startWidth + dx));
+                        document.documentElement.style.setProperty('--sidebar-width', w + 'px');
+                        this.sidebarWidth = w + 'px';
+                    };
+                    const onMouseUp = () => {
+                        if (!dragging) return;
+                        dragging = false;
+                        document.body.style.userSelect = '';
+                        localStorage.setItem('sidebarWidth', this.sidebarWidth);
+                        window.removeEventListener('mousemove', onMouseMove);
+                        window.removeEventListener('mouseup', onMouseUp);
+                    };
+                    handle.addEventListener('mousedown', (e) => {
+                        if (window.innerWidth < 768) return; // 移动端禁用
+                        dragging = true;
+                        startX = e.clientX;
+                        startWidth = sidebar.offsetWidth;
+                        document.body.style.userSelect = 'none';
+                        window.addEventListener('mousemove', onMouseMove);
+                        window.addEventListener('mouseup', onMouseUp);
+                    });
+                },
+                initDrag() {
+                    const els = document.querySelectorAll('.drag-scroll');
+                    els.forEach(el => {
+                        let isDown = false;
+                        let startX = 0;
+                        let scrollLeft = 0;
+                        el.addEventListener('mousedown', (e) => {
+                            isDown = true;
+                            el.classList.add('cursor-grabbing');
+                            startX = e.pageX - el.offsetLeft;
+                            scrollLeft = el.scrollLeft;
+                        });
+                        el.addEventListener('mouseleave', () => {
+                            isDown = false;
+                            el.classList.remove('cursor-grabbing');
+                        });
+                        el.addEventListener('mouseup', () => {
+                            isDown = false;
+                            el.classList.remove('cursor-grabbing');
+                        });
+                        el.addEventListener('mousemove', (e) => {
+                            if (!isDown) return;
+                            e.preventDefault();
+                            const x = e.pageX - el.offsetLeft;
+                            const walk = x - startX;
+                            el.scrollLeft = scrollLeft - walk;
+                        });
+                        // touch
+                        el.addEventListener('touchstart', (e) => {
+                            const t = e.touches[0];
+                            isDown = true;
+                            startX = t.pageX - el.offsetLeft;
+                            scrollLeft = el.scrollLeft;
+                        }, {passive: true});
+                        el.addEventListener('touchend', () => { isDown = false; }, {passive: true});
+                        el.addEventListener('touchmove', (e) => {
+                            if (!isDown) return;
+                            const t = e.touches[0];
+                            const x = t.pageX - el.offsetLeft;
+                            const walk = x - startX;
+                            el.scrollLeft = scrollLeft - walk;
+                        }, {passive: true});
+                    });
+                },
+                toggleDark() {
+                    this.darkMode = !this.darkMode;
+                    document.documentElement.classList.toggle('dark', this.darkMode);
+                    localStorage.setItem('darkMode', this.darkMode);
+                },
+                async refresh() {
+                    this.loading = true;
+                    try { location.reload(); } finally { this.loading = false; }
+                },
+                toggleSidebarCollapse() {
+                    this.sidebarCollapsed = !this.sidebarCollapsed;
+                    localStorage.setItem('sidebarCollapsed', this.sidebarCollapsed);
+                    document.documentElement.classList.toggle('sidebar-collapsed', this.sidebarCollapsed);
+                },
+            }
+        }
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

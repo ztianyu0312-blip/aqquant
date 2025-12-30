@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}AQQuant 复盘日报<script>
+async function explainRisk(title, detail){
+  // find the nearest risk box under the clicked button
+  const btn = event && event.target;
+  if (!btn) return;
+  const li = btn.closest('li');
+  const box = li ? li.querySelector('[data-risk-box]') : null;
+  if (!box) return;
+
+  // toggle if already loaded
+  if (box.dataset.loaded === '1') {
+    box.classList.toggle('hidden');
+    return;
+  }
+
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="text-gray-500">生成中…</div>';
+
+  try {
+    // reuse user's mood page switch if present
+    const enable = (localStorage.getItem('aq_ai_enable') === '1');
+    const qs = new URLSearchParams();
+    qs.set('title', title);
+    qs.set('detail', detail);
+    if (enable) qs.set('enable_llm', 'true');
+
+    const res = await fetch('/api/risk/explain?' + qs.toString());
+    const data = await res.json();
+    if (!data || data.code !== 0) throw new Error(data && data.message ? data.message : 'unknown');
+
+    const txt = (data.data && data.data.explain) ? data.data.explain : '';
+    if (window.marked && window.marked.parse) {
+      box.innerHTML = window.marked.parse(txt);
+    } else {
+      box.innerHTML = '<pre style="white-space: pre-wrap">' + txt + '</pre>';
+    }
+    box.dataset.loaded = '1';
+  } catch(e) {
+    box.innerHTML = '<div class="text-red-600">AI解释失败：' + e + '</div>';
+  }
+}
+</script>
+
+{% endblock %}
+
+{% block extra_head %}
+<style>
+  .kpi { min-width: 10rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">🧾 AQQuant 复盘日报</h1>
+    <p class="text-gray-600 dark:text-gray-400 mt-1">日期：{{ report.meta.date }} ｜生成：{{ report.meta.timestamp }}</p>
+    <p class="text-xs text-gray-500 mt-1">说明：本页为“复盘到明日计划”的结构化输出，不构成投资建议。</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="/replay-report?format=html&date={{ report.meta.date }}" class="px-3 py-1.5 rounded bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-sm">刷新</a>
+    <a href="/replay-report?format=json&date={{ report.meta.date }}" class="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-sm">导出 JSON</a>
+    <a href="/replay-report?format=md&date={{ report.meta.date }}" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-sm">导出 Markdown</a>
+    <a href="/replay-report?format=csv&date={{ report.meta.date }}" class="px-3 py-1.5 rounded bg-slate-900 hover:bg-black text-white text-sm">导出关注池CSV</a>
+  </div>
+</div>
+
+<!-- 1) Market dashboard -->
+<section class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+  <div class="kpi rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+    <div class="text-xs text-gray-500">情绪评分</div>
+    <div class="text-3xl font-bold">{{ report.market.mood_score|default('-') }}</div>
+    <div class="text-xs text-gray-500 mt-1">{{ report.market.mood_label|default('') }}</div>
+  </div>
+  <div class="kpi rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+    <div class="text-xs text-gray-500">涨停 / 跌停</div>
+    <div class="text-3xl font-bold">{{ report.market.limit_up_count|default('-') }} / {{ report.market.limit_down_count|default('-') }}</div>
+    <div class="text-xs text-gray-500 mt-1">炸板：{{ report.market.zhaban_count|default('-') }} ｜封板率：{{ (report.market.seal_rate|default(0)*100)|round(1) }}%</div>
+  </div>
+  <div class="kpi rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+    <div class="text-xs text-gray-500">连板高度</div>
+    <div class="text-3xl font-bold">{{ report.market.max_lianban|default('-') }}</div>
+    <div class="text-xs text-gray-500 mt-1">2板+：{{ report.market.board2plus_count|default('-') }}</div>
+  </div>
+  <div class="kpi rounded-xl p-4 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+    <div class="text-xs text-gray-500">建议仓位（规则）</div>
+    <div class="text-3xl font-bold">{{ report.plan.position_hint|default('-') }}</div>
+    <div class="text-xs text-gray-500 mt-1">止损规则：{{ report.plan.stop_rule|default('-') }}</div>
+  </div>
+</section>
+
+<!-- 2) Mainline -->
+<section class="rounded-xl p-5 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700 mb-6">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="text-xl font-bold">🔥 主线判定（从晋级链/涨停结构中提取）</h2>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="rounded-lg p-4 bg-gray-50 dark:bg-slate-700/60">
+      <div class="text-sm text-gray-600 dark:text-gray-300 mb-2">主线主题 Top</div>
+      <ol class="list-decimal pl-5 space-y-1 text-sm">
+        {% for t in report.mainline.themes %}
+          <li>
+            <span class="font-semibold">{{ t.key }}</span>
+            <span class="text-gray-500">（{{ t.count }}只，最高{{ t.max_lb }}板）</span>
+          </li>
+        {% endfor %}
+        {% if report.mainline.themes|length == 0 %}
+          <li class="text-gray-500">暂无（可能数据源缺失或今日无明显主线）</li>
+        {% endif %}
+      </ol>
+    </div>
+    <div class="rounded-lg p-4 bg-gray-50 dark:bg-slate-700/60">
+      <div class="text-sm text-gray-600 dark:text-gray-300 mb-2">主线行业 Top</div>
+      <ol class="list-decimal pl-5 space-y-1 text-sm">
+        {% for t in report.mainline.industries %}
+          <li>
+            <span class="font-semibold">{{ t.key }}</span>
+            <span class="text-gray-500">（{{ t.count }}只，最高{{ t.max_lb }}板）</span>
+          </li>
+        {% endfor %}
+        {% if report.mainline.industries|length == 0 %}
+          <li class="text-gray-500">暂无</li>
+        {% endif %}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 3) Ladder -->
+<section class="rounded-xl p-5 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700 mb-6">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="text-xl font-bold">🪜 连板梯队（结构决定打法）</h2>
+    <div class="text-xs text-gray-500">仅展示每层前 {{ report.meta.ladder_limit }} 名（按资金/强度排序）</div>
+  </div>
+  <div class="space-y-4">
+    {% for g in report.ladder %}
+      <details class="rounded-lg border border-gray-200 dark:border-slate-700" {{ 'open' if loop.first }}>
+        <summary class="cursor-pointer select-none px-4 py-2 bg-gray-50 dark:bg-slate-700/60 font-semibold">{{ g.height }} 板（{{ g.count }}）</summary>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-gray-200 dark:border-slate-700">
+              <tr>
+                <th class="px-3 py-2">代码</th>
+                <th class="px-3 py-2">名称</th>
+                <th class="px-3 py-2">题材</th>
+                <th class="px-3 py-2">行业</th>
+                <th class="px-3 py-2">主力净流入</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in g['items'] %}
+                <tr class="border-b border-gray-100 dark:border-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700/40">
+                  <td class="px-3 py-2 font-mono">{{ s['代码'] }}</td>
+                  <td class="px-3 py-2">{{ s['名称'] }}</td>
+                  <td class="px-3 py-2 text-xs">{{ s.get('题材','') }}</td>
+                  <td class="px-3 py-2 text-xs">{{ s.get('行业','') }}</td>
+                  <td class="px-3 py-2">{{ s.get('主力净流入','-') }}</td>
+                </tr>
+              {% endfor %}
+              {% if g['items']|length == 0 %}
+                <tr><td class="px-3 py-3 text-gray-500" colspan="5">无数据</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    {% endfor %}
+    {% if report.ladder|length == 0 %}
+      <div class="text-gray-500">暂无连板梯队数据。</div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 4) Tomorrow pools -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+  <div class="rounded-xl p-5 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+    <h2 class="text-xl font-bold mb-3">📌 明日低吸关注池（潜龙/异动）</h2>
+    <div class="text-xs text-gray-500 mb-3">来源：/potentials（A模式），建议只看主线行业里得分高、资金突变强的。</div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-gray-200 dark:border-slate-700">
+          <tr>
+            <th class="px-3 py-2">代码</th>
+            <th class="px-3 py-2">名称</th>
+            <th class="px-3 py-2">行业</th>
+            <th class="px-3 py-2">异常分</th>
+            <th class="px-3 py-2">标签</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in report.pools.lowbuy %}
+          <tr class="border-b border-gray-100 dark:border-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700/40">
+            <td class="px-3 py-2 font-mono">{{ s['代码'] }}</td>
+            <td class="px-3 py-2">{{ s['名称'] }}</td>
+            <td class="px-3 py-2 text-xs">{{ s.get('行业','') }}</td>
+            <td class="px-3 py-2 font-semibold">{{ s.get('score','') }}</td>
+            <td class="px-3 py-2 text-xs">{{ s.get('tags','') }}</td>
+          </tr>
+          {% endfor %}
+          {% if report.pools.lowbuy|length == 0 %}
+            <tr><td class="px-3 py-3 text-gray-500" colspan="5">暂无</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="rounded-xl p-5 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+    <h2 class="text-xl font-bold mb-3">⚡ 明日接力观察池（情绪/晋级）</h2>
+    <div class="text-xs text-gray-500 mb-3">来源：/mood（候选集合），偏短线接力，仅在情绪亢奋/中性时考虑。</div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-gray-200 dark:border-slate-700">
+          <tr>
+            <th class="px-3 py-2">代码</th>
+            <th class="px-3 py-2">名称</th>
+            <th class="px-3 py-2">题材</th>
+            <th class="px-3 py-2">连板</th>
+            <th class="px-3 py-2">主力净流入</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in report.pools.relay %}
+          <tr class="border-b border-gray-100 dark:border-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700/40">
+            <td class="px-3 py-2 font-mono">{{ s['代码'] }}</td>
+            <td class="px-3 py-2">{{ s['名称'] }}</td>
+            <td class="px-3 py-2 text-xs">{{ s.get('题材','') }}</td>
+            <td class="px-3 py-2">{{ s.get('连板数', s.get('T','')) }}</td>
+            <td class="px-3 py-2">{{ s.get('主力净流入','-') }}</td>
+          </tr>
+          {% endfor %}
+          {% if report.pools.relay|length == 0 %}
+            <tr><td class="px-3 py-3 text-gray-500" colspan="5">暂无</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 5) Risk -->
+<section class="rounded-xl p-5 bg-white dark:bg-slate-800 shadow border border-gray-100 dark:border-slate-700">
+  <h2 class="text-xl font-bold mb-3">⚠️ 风险提示（规则化）</h2>
+  <ul class="list-disc pl-5 text-sm space-y-1">
+    {% for r in report.risks %}
+      <li class="{% if r.level=='high' %}text-red-600{% elif r.level=='medium' %}text-orange-600{% else %}text-gray-600 dark:text-gray-300{% endif %}">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="font-semibold">{{ r.title }}</span>：{{ r.detail }}
+          </div>
+          <button class="text-[11px] underline whitespace-nowrap" onclick="explainRisk('{{ r.title|replace("'","\'") }}','{{ r.detail|replace("'","\'") }}')">AI解释</button>
+        </div>
+        <div class="mt-1 hidden text-[12px] leading-5 p-2 rounded border border-gray-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/60" data-risk-box></div>
+      </li>
+    {% endfor %}
+    {% if report.risks|length == 0 %}
+      <li class="text-gray-500">暂无明显风险信号。</li>
+    {% endif %}
+  </ul>
+</section>
+
+{% endblock %}
+

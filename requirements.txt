@@ -1,0 +1,13 @@
+# Core runtime
+akshare
+pandas
+numpy
+fastapi
+uvicorn
+
+# Optional data source
+tushare
+
+# Utilities
+python-dateutil
+requests

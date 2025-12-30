@@ -1,0 +1,279 @@
+INFO:     Will watch for changes in these directories: ['/Users/zhangtianyu/lianghua/aqquant/web']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [36262] using StatReload
+INFO:     Started server process [36332]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:51275 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51795 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51796 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51873 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52015 - "GET /details/%E7%94%B5%E5%AD%90%E5%85%83%E4%BB%B6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53002 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55073 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55073 - "GET /details/%E7%94%B5%E5%AD%90%E5%85%83%E4%BB%B6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55073 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55073 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     127.0.0.1:56325 - "GET / HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [36332]
+INFO:     Started server process [41060]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:56596 - "GET / HTTP/1.1" 200 OK
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [41060]
+INFO:     Started server process [42326]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [42326]
+INFO:     Started server process [42459]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [42459]
+INFO:     Started server process [42967]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [42967]
+INFO:     Started server process [43552]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:65432 - "GET /details/%E7%94%B5%E5%AD%90%E5%85%83%E4%BB%B6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65437 - "GET /details/%E7%94%B5%E5%AD%90%E5%85%83%E4%BB%B6 HTTP/1.1" 200 OK
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [43552]
+INFO:     Started server process [51224]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:50205 - "GET /details/%E7%94%B5%E5%AD%90%E5%85%83%E4%BB%B6 HTTP/1.1" 200 OK
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [51224]
+INFO:     Started server process [52598]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:52092 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52092 - "GET /details/%E7%94%B5%E5%AD%90%E5%85%83%E4%BB%B6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52092 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52092 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53011 - "GET /details/%E7%94%B5%E5%AD%90%E5%85%83%E4%BB%B6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53012 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53146 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53146 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53146 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [52598]
+INFO:     Started server process [53812]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [53812]
+INFO:     Started server process [54146]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [54146]
+INFO:     Started server process [54944]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [54944]
+INFO:     Started server process [55583]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [55583]
+INFO:     Started server process [55901]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:61115 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61115 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+  0%|          | 0/39 [00:00<?, ?it/s]  8%|▊         | 3/39 [00:02<00:24,  1.49it/s] 13%|█▎        | 5/39 [00:02<00:18,  1.86it/s] 15%|█▌        | 6/39 [00:02<00:14,  2.34it/s] 18%|█▊        | 7/39 [00:03<00:11,  2.75it/s] 21%|██        | 8/39 [00:03<00:09,  3.29it/s] 26%|██▌       | 10/39 [00:03<00:06,  4.83it/s] 31%|███       | 12/39 [00:03<00:04,  6.39it/s] 36%|███▌      | 14/39 [00:03<00:03,  6.79it/s] 41%|████      | 16/39 [00:04<00:03,  7.31it/s] 46%|████▌     | 18/39 [00:04<00:02,  8.44it/s] 51%|█████▏    | 20/39 [00:04<00:01,  9.63it/s] 56%|█████▋    | 22/39 [00:04<00:01, 10.34it/s] 62%|██████▏   | 24/39 [00:04<00:01, 10.95it/s] 67%|██████▋   | 26/39 [00:04<00:01, 11.36it/s] 72%|███████▏  | 28/39 [00:05<00:00, 11.59it/s] 77%|███████▋  | 30/39 [00:05<00:00, 10.35it/s] 82%|████████▏ | 32/39 [00:05<00:00, 11.18it/s] 87%|████████▋ | 34/39 [00:05<00:00, 11.06it/s] 92%|█████████▏| 36/39 [00:05<00:00, 11.40it/s] 97%|█████████▋| 38/39 [00:05<00:00, 10.66it/s]                                                 0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:00<00:00,  5.26it/s] 50%|█████     | 2/4 [00:00<00:00,  4.82it/s] 75%|███████▌  | 3/4 [00:00<00:00,  4.84it/s]100%|██████████| 4/4 [00:00<00:00,  5.29it/s]                                               0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:00<00:00,  6.24it/s] 50%|█████     | 2/4 [00:00<00:00,  6.14it/s] 75%|███████▌  | 3/4 [00:00<00:00,  5.89it/s]100%|██████████| 4/4 [00:00<00:00,  5.88it/s]                                             0it [00:00, ?it/s]                  0it [00:00, ?it/s]                  0it [00:00, ?it/s]                  0it [00:00, ?it/s]                  0it [00:00, ?it/s]                  0it [00:00, ?it/s]                  0it [00:00, ?it/s]                  0it [00:00, ?it/s]                  0it [00:00, ?it/s]                  INFO:     127.0.0.1:61117 - "GET /top300 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61117 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [55901]
+INFO:     Started server process [58336]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [58336]
+INFO:     Started server process [59014]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [59014]
+INFO:     Started server process [59489]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [59489]
+INFO:     Started server process [59664]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [59664]
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Started server process [60243]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Started server process [60289]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [60289]
+INFO:     Started server process [60624]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [60624]
+INFO:     Started server process [61318]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [61318]
+INFO:     Started server process [61492]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [61492]
+INFO:     Started server process [62604]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [62604]
+INFO:     Started server process [63044]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [63044]
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Started server process [63321]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Started server process [63354]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [63354]
+INFO:     Started server process [63678]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [63678]
+INFO:     Started server process [64456]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+Please wait for a moment:   0%|          | 0/69 [00:00<?, ?it/s]Please wait for a moment:   1%|▏         | 1/69 [00:00<00:13,  4.87it/s]Please wait for a moment:   3%|▎         | 2/69 [00:00<00:11,  5.95it/s]Please wait for a moment:   4%|▍         | 3/69 [00:00<00:11,  5.84it/s]Please wait for a moment:   6%|▌         | 4/69 [00:00<00:10,  5.99it/s]Please wait for a moment:   7%|▋         | 5/69 [00:01<00:36,  1.77it/s]Please wait for a moment:   9%|▊         | 6/69 [00:02<00:27,  2.26it/s]Please wait for a moment:  10%|█         | 7/69 [00:02<00:29,  2.13it/s]Please wait for a moment:  12%|█▏        | 8/69 [00:03<00:30,  2.03it/s]Please wait for a moment:  13%|█▎        | 9/69 [00:03<00:24,  2.44it/s]Please wait for a moment:  14%|█▍        | 10/69 [00:04<00:30,  1.96it/s]Please wait for a moment:  16%|█▌        | 11/69 [00:04<00:23,  2.43it/s]Please wait for a moment:  17%|█▋        | 12/69 [00:04<00:24,  2.31it/s]Please wait for a moment:  19%|█▉        | 13/69 [00:06<00:38,  1.47it/s]Please wait for a moment:  20%|██        | 14/69 [00:06<00:29,  1.88it/s]Please wait for a moment:  22%|██▏       | 15/69 [00:06<00:22,  2.38it/s]Please wait for a moment:  23%|██▎       | 16/69 [00:06<00:18,  2.89it/s]Please wait for a moment:  25%|██▍       | 17/69 [00:07<00:24,  2.09it/s]Please wait for a moment:  26%|██▌       | 18/69 [00:07<00:24,  2.08it/s]Please wait for a moment:  28%|██▊       | 19/69 [00:08<00:19,  2.50it/s]Please wait for a moment:  29%|██▉       | 20/69 [00:09<00:27,  1.80it/s]Please wait for a moment:  30%|███       | 21/69 [00:09<00:21,  2.22it/s]Please wait for a moment:  32%|███▏      | 22/69 [00:10<00:28,  1.65it/s]Please wait for a moment:  33%|███▎      | 23/69 [00:10<00:22,  2.05it/s]Please wait for a moment:  35%|███▍      | 24/69 [00:10<00:23,  1.95it/s]Please wait for a moment:  36%|███▌      | 25/69 [00:11<00:21,  2.03it/s]Please wait for a moment:  38%|███▊      | 26/69 [00:11<00:16,  2.60it/s]Please wait for a moment:  39%|███▉      | 27/69 [00:11<00:13,  3.19it/s]Please wait for a moment:  41%|████      | 28/69 [00:11<00:10,  3.86it/s]Please wait for a moment:  42%|████▏     | 29/69 [00:12<00:11,  3.47it/s]Please wait for a moment:  43%|████▎     | 30/69 [00:12<00:09,  4.14it/s]Please wait for a moment:  45%|████▍     | 31/69 [00:12<00:07,  4.82it/s]Please wait for a moment:  46%|████▋     | 32/69 [00:12<00:06,  5.37it/s]Please wait for a moment:  48%|████▊     | 33/69 [00:12<00:06,  5.59it/s]Please wait for a moment:  49%|████▉     | 34/69 [00:13<00:07,  4.76it/s]Please wait for a moment:  51%|█████     | 35/69 [00:13<00:08,  4.02it/s]Please wait for a moment:  52%|█████▏    | 36/69 [00:13<00:11,  2.98it/s]Please wait for a moment:  54%|█████▎    | 37/69 [00:14<00:08,  3.61it/s]Please wait for a moment:  55%|█████▌    | 38/69 [00:15<00:18,  1.66it/s]Please wait for a moment:  57%|█████▋    | 39/69 [00:15<00:17,  1.68it/s]Please wait for a moment:  58%|█████▊    | 40/69 [00:17<00:21,  1.37it/s]Please wait for a moment:  59%|█████▉    | 41/69 [00:17<00:17,  1.64it/s]Please wait for a moment:  61%|██████    | 42/69 [00:17<00:13,  2.06it/s]Please wait for a moment:  62%|██████▏   | 43/69 [00:18<00:13,  1.99it/s]Please wait for a moment:  64%|██████▍   | 44/69 [00:18<00:12,  1.96it/s]Please wait for a moment:  65%|██████▌   | 45/69 [00:18<00:09,  2.52it/s]Please wait for a moment:  67%|██████▋   | 46/69 [00:19<00:11,  1.94it/s]Please wait for a moment:  68%|██████▊   | 47/69 [00:19<00:09,  2.44it/s]Please wait for a moment:  70%|██████▉   | 48/69 [00:19<00:07,  2.94it/s]Please wait for a moment:  71%|███████   | 49/69 [00:20<00:05,  3.47it/s]Please wait for a moment:  72%|███████▏  | 50/69 [00:20<00:04,  4.13it/s]Please wait for a moment:  74%|███████▍  | 51/69 [00:20<00:03,  4.63it/s]Please wait for a moment:  75%|███████▌  | 52/69 [00:20<00:03,  4.99it/s]Please wait for a moment:  77%|███████▋  | 53/69 [00:20<00:02,  5.42it/s]Please wait for a moment:  78%|███████▊  | 54/69 [00:20<00:02,  5.65it/s]Please wait for a moment:  80%|███████▉  | 55/69 [00:20<00:02,  5.96it/s]Please wait for a moment:  81%|████████  | 56/69 [00:21<00:03,  3.72it/s]Please wait for a moment:  83%|████████▎ | 57/69 [00:23<00:07,  1.54it/s]Please wait for a moment:  84%|████████▍ | 58/69 [00:23<00:05,  2.02it/s]Please wait for a moment:  86%|████████▌ | 59/69 [00:23<00:03,  2.59it/s]Please wait for a moment:  87%|████████▋ | 60/69 [00:23<00:03,  2.36it/s]Please wait for a moment:  88%|████████▊ | 61/69 [00:24<00:04,  1.72it/s]Please wait for a moment:  90%|████████▉ | 62/69 [00:24<00:03,  2.25it/s]Please wait for a moment:  91%|█████████▏| 63/69 [00:25<00:03,  1.64it/s]Please wait for a moment:  93%|█████████▎| 64/69 [00:26<00:03,  1.48it/s]Please wait for a moment:  94%|█████████▍| 65/69 [00:27<00:02,  1.47it/s]Please wait for a moment:  96%|█████████▌| 66/69 [00:27<00:01,  1.91it/s]Please wait for a moment:  97%|█████████▋| 67/69 [00:27<00:00,  2.38it/s]Please wait for a moment:  99%|█████████▊| 68/69 [00:27<00:00,  2.87it/s]Please wait for a moment: 100%|██████████| 69/69 [00:28<00:00,  2.38it/s]                                                                         Please wait for a moment:   0%|          | 0/69 [00:00<?, ?it/s]Please wait for a moment:   1%|▏         | 1/69 [00:00<00:17,  3.93it/s]Please wait for a moment:   3%|▎         | 2/69 [00:00<00:26,  2.52it/s]Please wait for a moment:   4%|▍         | 3/69 [00:00<00:18,  3.51it/s]Please wait for a moment:   6%|▌         | 4/69 [00:01<00:15,  4.20it/s]Please wait for a moment:   7%|▋         | 5/69 [00:01<00:22,  2.90it/s]Please wait for a moment:   9%|▊         | 6/69 [00:01<00:17,  3.67it/s]Please wait for a moment:  10%|█         | 7/69 [00:01<00:14,  4.40it/s]Please wait for a moment:  12%|█▏        | 8/69 [00:02<00:12,  5.02it/s]Please wait for a moment:  13%|█▎        | 9/69 [00:02<00:24,  2.41it/s]Please wait for a moment:  14%|█▍        | 10/69 [00:03<00:25,  2.32it/s]Please wait for a moment:  16%|█▌        | 11/69 [00:03<00:19,  2.95it/s]Please wait for a moment:  17%|█▋        | 12/69 [00:03<00:15,  3.57it/s]Please wait for a moment:  19%|█▉        | 13/69 [00:03<00:13,  4.24it/s]Please wait for a moment:  20%|██        | 14/69 [00:03<00:11,  4.90it/s]Please wait for a moment:  22%|██▏       | 15/69 [00:04<00:09,  5.43it/s]Please wait for a moment:  23%|██▎       | 16/69 [00:04<00:09,  5.77it/s]Please wait for a moment:  25%|██▍       | 17/69 [00:04<00:08,  6.11it/s]Please wait for a moment:  26%|██▌       | 18/69 [00:04<00:07,  6.49it/s]Please wait for a moment:  28%|██▊       | 19/69 [00:04<00:07,  6.63it/s]Please wait for a moment:  29%|██▉       | 20/69 [00:04<00:07,  6.54it/s]Please wait for a moment:  30%|███       | 21/69 [00:04<00:07,  6.81it/s]Please wait for a moment:  32%|███▏      | 22/69 [00:05<00:06,  7.02it/s]Please wait for a moment:  33%|███▎      | 23/69 [00:05<00:06,  6.93it/s]Please wait for a moment:  35%|███▍      | 24/69 [00:05<00:06,  6.88it/s]                                                                           0%|          | 0/39 [00:00<?, ?it/s]  5%|▌         | 2/39 [00:01<00:33,  1.09it/s]  8%|▊         | 3/39 [00:02<00:30,  1.18it/s] 10%|█         | 4/39 [00:04<00:45,  1.29s/it] 13%|█▎        | 5/39 [00:05<00:36,  1.07s/it] 18%|█▊        | 7/39 [00:05<00:18,  1.74it/s] 23%|██▎       | 9/39 [00:05<00:10,  2.75it/s] 28%|██▊       | 11/39 [00:05<00:07,  3.89it/s] 33%|███▎      | 13/39 [00:05<00:05,  4.91it/s] 36%|███▌      | 14/39 [00:06<00:04,  5.31it/s] 41%|████      | 16/39 [00:06<00:03,  6.73it/s] 46%|████▌     | 18/39 [00:06<00:02,  7.78it/s] 51%|█████▏    | 20/39 [00:06<00:02,  9.06it/s] 56%|█████▋    | 22/39 [00:06<00:01, 10.40it/s] 62%|██████▏   | 24/39 [00:06<00:01, 11.12it/s] 67%|██████▋   | 26/39 [00:06<00:01, 11.68it/s] 72%|███████▏  | 28/39 [00:07<00:00, 11.05it/s] 77%|███████▋  | 30/39 [00:07<00:00, 11.57it/s] 82%|████████▏ | 32/39 [00:07<00:00, 11.69it/s] 87%|████████▋ | 34/39 [00:07<00:00, 11.82it/s] 92%|█████████▏| 36/39 [00:07<00:00, 12.30it/s] 97%|█████████▋| 38/39 [00:07<00:00, 12.22it/s]                                               INFO:     127.0.0.1:64362 - "GET /top300 HTTP/1.1" 200 OK
+Please wait for a moment:   0%|          | 0/1 [00:00<?, ?it/s]                                                               Please wait for a moment:   0%|          | 0/1 [00:00<?, ?it/s]                                                               INFO:     127.0.0.1:49965 - "GET /top300 HTTP/1.1" 200 OK
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [64456]
+INFO:     Started server process [66881]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [66881]
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Started server process [67126]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Started server process [67136]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  StatReload detected changes in 'app.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [67136]
+INFO:     Started server process [67264]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [67264]
+INFO:     Stopping reloader process [36262]
+/Users/zhangtianyu/miniconda3/lib/python3.12/multiprocessing/resource_tracker.py:255: UserWarning: resource_tracker: There appear to be 2 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}标签检索 - 股票 ↔︎ 题材/行业{% endblock %}
+
+{% block content %}
+<section class="mb-4">
+  <h1 class="text-2xl font-bold mb-3">标签检索（股票 ↔︎ 题材/行业）</h1>
+  <form method="get" action="/tags" class="flex flex-col md:flex-row gap-3 items-stretch md:items-end">
+    <div class="flex-1">
+      <label for="q" class="block text-sm text-gray-600 dark:text-gray-400 mb-1">组合标签（示例：海峡+航天）</label>
+      <input id="q" name="q" value="{{ q }}" placeholder="输入标签，支持 + 组合，例如：海峡+航天" class="w-full px-3 py-2 rounded border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+    </div>
+    <div>
+      <label for="op" class="block text-sm text-gray-600 dark:text-gray-400 mb-1">匹配方式</label>
+      <select id="op" name="op" class="px-3 py-2 rounded border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+        <option value="AND" {% if op == 'AND' %}selected{% endif %}>AND（同时包含）</option>
+        <option value="OR" {% if op == 'OR' %}selected{% endif %}>OR（任一包含）</option>
+      </select>
+    </div>
+    <div>
+      <button type="submit" class="px-4 py-2 rounded bg-primary text-white font-semibold">检索</button>
+    </div>
+  </form>
+  {% if error %}
+  <div class="mt-2 p-3 rounded bg-red-50 text-red-700 border border-red-200">{{ error }}</div>
+  {% endif %}
+</section>
+
+<!-- 先展示检索结果，减少首屏滚动 -->
+<section id="results" class="mb-4">
+  <div class="flex items-center justify-between mb-2">
+    <h2 class="text-xl font-semibold">检索结果</h2>
+    <div class="text-sm text-gray-600 dark:text-gray-400">共 {{ meta.count or 0 }} 条 · {{ timestamp }}</div>
+  </div>
+
+  {% if stocks and stocks|length > 0 %}
+  <div class="overflow-x-auto drag-scroll bg-white dark:bg-slate-800 rounded-xl shadow-sm">
+    <table class="w-full text-left">
+      <thead class="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
+        <tr>
+          <th class="px-6 py-3 text-sm font-semibold">代码</th>
+          <th class="px-6 py-3 text-sm font-semibold">名称</th>
+          <th class="px-6 py-3 text-sm font-semibold">个股强度</th>
+          <th class="px-6 py-3 text-sm font-semibold">标签数</th>
+          <th class="px-6 py-3 text-sm font-semibold">涨跌幅</th>
+          <th class="px-6 py-3 text-sm font-semibold">主力净流入</th>
+          <th class="px-6 py-3 text-sm font-semibold">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in stocks %}
+        <tr class="border-b border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50">
+          <td class="px-6 py-3 text-sm font-mono">{{ row['代码'] }}</td>
+          <td class="px-6 py-3 text-sm font-semibold">{{ row['名称'] }}</td>
+          <td class="px-6 py-3 text-sm">
+            <span class="inline-block px-2 py-0.5 rounded bg-blue-50 dark:bg-slate-700 text-blue-700 dark:text-blue-300">{{ '%.2f'| format(row['个股强度']) }}</span>
+          </td>
+          <td class="px-6 py-3 text-sm">{{ row['标签数'] }}</td>
+          <td class="px-6 py-3 text-sm">
+            {% set pct = row['涨跌幅'] %}
+            <span class="font-semibold {{ pct >= 0 and 'text-red-500' or 'text-green-500' }}">{{ '%.2f%%'|format(pct) }}</span>
+          </td>
+          <td class="px-6 py-3 text-sm">{{ row['主力净流入'] }}</td>
+          <td class="px-6 py-3 text-sm space-x-2">
+            <a href="http://localhost:8080/tags/of/{{ row['代码'] }}" target="_blank" class="text-primary hover:underline">查看标签 →</a>
+            {% if q %}
+            <a href="/tag-news?tag={{ q }}" class="text-primary hover:underline">查看新闻 →</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rounded-xl p-4 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">
+    暂无结果。可以从下方热门标签点击，或在输入框填入 “海峡+航天” 再试。
+  </div>
+  {% endif %}
+</section>
+
+<!-- 热门标签放到结果之后，并默认折叠，避免占据首屏空间 -->
+<section x-data="{open:false}" class="mb-2">
+  <div class="flex items-center justify-between mb-2">
+    <h2 class="text-xl font-semibold">热门标签</h2>
+    <button type="button" @click="open=!open" class="text-sm px-3 py-1 rounded border border-gray-300 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700">
+      <span x-show="!open">展开</span>
+      <span x-show="open">收起</span>
+    </button>
+  </div>
+  {% if top_tags and top_tags|length > 0 %}
+  <div class="flex flex-wrap gap-2" :class="{ 'max-h-28 overflow-hidden': !open }">
+    {% set show = top_tags[:16] if not q else top_tags[:12] %}
+    {% if not open %}
+      {% for t in show %}
+      <a href="/tags?q={{ t['标签'] }}" class="px-3 py-1 rounded-full border text-sm hover:bg-gray-50 dark:hover:bg-slate-700 border-gray-300 dark:border-slate-700">
+        {{ t['标签'] }}
+        <span class="ml-1 text-gray-500">{{ t['热度评分'] }}</span>
+      </a>
+      {% endfor %}
+      <span class="text-gray-400 text-sm select-none">…</span>
+    {% else %}
+      {% for t in top_tags %}
+      <a href="/tags?q={{ t['标签'] }}" class="px-3 py-1 rounded-full border text-sm hover:bg-gray-50 dark:hover:bg-slate-700 border-gray-300 dark:border-slate-700">
+        {{ t['标签'] }}
+        <span class="ml-1 text-gray-500">{{ t['热度评分'] }}</span>
+      </a>
+      {% endfor %}
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="text-gray-500">暂无标签快照，请先在 API 8080 调用 POST /tags/rebuild 构建当日索引。</div>
+  {% endif %}
+</section>
+
+{% endblock %}

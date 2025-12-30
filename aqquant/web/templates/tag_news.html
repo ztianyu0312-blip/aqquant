@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tag }} - 新闻证据{% endblock %}
+
+{% block content %}
+<section class="mb-8">
+  <div class="flex items-center justify-between mb-4">
+    <h1 class="text-2xl font-bold">📰 标签「{{ tag }}」的新闻证据</h1>
+    <div class="text-sm text-gray-500">最近 {{ days }} 天 · 共 {{ total }} 条 · {{ timestamp }}</div>
+  </div>
+  {% if error %}
+  <div class="p-3 rounded bg-red-50 text-red-700 border border-red-200">{{ error }}</div>
+  {% endif %}
+
+  {% if items and items|length > 0 %}
+  <div class="space-y-4">
+    {% for it in items %}
+    <div class="p-4 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700">
+      <div class="flex items-center justify-between">
+        <div class="text-xs text-gray-500">
+          <span class="mr-2">{{ it.publish_time }}</span>
+          <span class="mr-2">{{ it.source }}</span>
+          {% if it.code %}
+          <span class="mr-2">{{ it.code }} {{ it.name }}</span>
+          {% endif %}
+          <span class="mr-2">score: {{ it.score }}</span>
+        </div>
+        {% if it.url %}
+        <a href="{{ it.url }}" target="_blank" rel="noopener" class="text-xs text-primary dark:text-blue-400 hover:underline">原文 →</a>
+        {% endif %}
+      </div>
+      <div class="mt-1">
+        {% if it.url %}
+        <a href="{{ it.url }}" target="_blank" rel="noopener" class="text-base font-semibold text-primary dark:text-blue-400 hover:underline">{{ it.title }}</a>
+        {% else %}
+        <span class="text-base font-semibold">{{ it.title }}</span>
+        {% endif %}
+      </div>
+      <div class="mt-2 text-sm text-gray-600 dark:text-gray-300">{{ it.snippet }}</div>
+      <div class="mt-2 text-xs text-gray-500">
+        {% if it.keywords_matched %}
+        <span class="mr-2">命中关键词:</span>
+        <code class="px-2 py-0.5 bg-gray-100 dark:bg-slate-700 rounded">{{ it.keywords_matched }}</code>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="mt-6 flex items-center justify-between text-sm">
+    {% set prev = page - 1 %}
+    {% set nextp = page + 1 %}
+    <a href="/tag-news?tag={{ tag }}&days={{ days }}&page={{ prev if prev>0 else 1 }}&size={{ size }}" class="px-3 py-1 rounded border border-gray-300 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700">上一页</a>
+    <span>第 {{ page }} 页</span>
+    <a href="/tag-news?tag={{ tag }}&days={{ days }}&page={{ nextp }}&size={{ size }}" class="px-3 py-1 rounded border border-gray-300 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700">下一页</a>
+  </div>
+  {% else %}
+  <div class="rounded-xl p-6 bg-white dark:bg-slate-800 border border-dashed border-gray-200 dark:border-slate-700 text-gray-500">
+    暂无新闻证据。稍后再试，或尝试增大天数。
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
